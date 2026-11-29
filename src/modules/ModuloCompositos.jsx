@@ -475,39 +475,36 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
             </div>
 
             {/* Nível 3: Tabela técnica compacta */}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="rounded-2xl border border-slate-200 overflow-hidden">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)] border-b border-slate-200 text-slate-500">
-                    <th className="py-2.5 px-3 text-left font-semibold">Componente</th>
-                    <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Volume</th>
-                    <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">Massa</th>
-                    <th className="py-2.5 px-3 text-right font-semibold whitespace-nowrap">% massa</th>
+                  <tr className="bg-[var(--bg-subtle)] border-b border-slate-200 text-[11px] text-slate-500">
+                    <th className="py-2.5 pl-2.5 pr-1.5 text-left font-semibold">Componente</th>
+                    <th className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap w-[1%]">Volume</th>
+                    <th className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap w-[1%]">Massa</th>
+                    <th className="py-2.5 pl-1.5 pr-2.5 text-right font-semibold whitespace-nowrap w-[1%]">% massa</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {resultado.itens.map((item, idx) => (
                     <tr key={item.id}>
-                      <td className="py-2.5 px-3 max-w-[160px]">
-                        <div className="flex items-center gap-2 min-w-0">
+                      <td className="py-2.5 pl-2.5 pr-1.5">
+                        <div className="flex items-start gap-1.5 min-w-0">
                           <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${CORES_PROPORCAO[idx % CORES_PROPORCAO.length]}`}
+                            className={`w-2 h-2 mt-1 rounded-full shrink-0 ${CORES_PROPORCAO[idx % CORES_PROPORCAO.length]}`}
                           />
-                          <span
-                            title={item.nome}
-                            className="font-medium text-slate-900 truncate"
-                          >
+                          <span className="font-medium text-slate-900 whitespace-normal break-words leading-snug">
                             {item.nome}
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-1.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
                         {formatarNumero(item.volumeCm3, 2)} cm³
                       </td>
-                      <td className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap tabular-nums ${tema.valorItem}`}>
+                      <td className={`py-2.5 px-1.5 text-right font-mono font-bold whitespace-nowrap tabular-nums ${tema.valorItem}`}>
                         {formatarNumero(item.massaG, 2)} g
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
                         {formatarNumero(item.wtPct, 1)}%
                       </td>
                     </tr>
@@ -515,14 +512,14 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                 </tbody>
                 <tfoot>
                   <tr className="bg-[var(--bg-subtle)] border-t border-slate-200">
-                    <td className="py-2.5 px-3 font-bold text-slate-900">Total</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 pl-2.5 pr-1.5 font-bold text-slate-900">Total</td>
+                    <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
                       {formatarNumero(resultado.volumeTotalCm3, 2)} cm³
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
                       {formatarNumero(resultado.massaTotalG, 2)} g
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
                       {formatarNumero(100, 1)}%
                     </td>
                   </tr>

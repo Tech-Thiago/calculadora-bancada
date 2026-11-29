@@ -45,16 +45,21 @@ const DATA_BASE_PUBCHEM = baseCientificaPubChem?.atualizado_em_utc
   : "Não informada";
 
 const MODULOS = [
-  { id: "compositos", nome: "Compósitos e Blendas", desc: "Conversão % wt ↔ % vol e densidade teórica", selo: "Balanço de massa e volume", icon: Layers },
-  { id: "polimeros", nome: "Polímeros e Resinas", desc: "Formulação em phr, EEW / AHEW e cargas", icon: Droplet },
-  { id: "ceramica", nome: "Síntese Cerâmica", desc: "Estequiometria de precursores e dopagem", icon: Flame },
-  { id: "solucoes", nome: "Soluções e Diluições", desc: "Sólidos, líquidos P.A. e diluição C₁V₁", icon: FlaskConical },
-  { id: "metais", nome: "Metais e Ligas", desc: "Conversão % at. ↔ % wt. e rendimento de fusão", icon: Cpu },
-  { id: "arquimedes", nome: "Arquimedes e Porosidade", desc: "Densidade aparente, absorção e porosidade (ASTM C20/C373)", icon: Scale },
-  { id: "mecanicos", nome: "Ensaios Mecânicos", desc: "Tração, compressão, tensão verdadeira e módulo de Young", icon: Gauge },
-  { id: "dureza", nome: "Dureza e Metalografia", desc: "Vickers, Brinell, conversão ASTM E140 e grão ASTM E112", icon: Microscope },
-  { id: "drx", nome: "DRX Rápido", desc: "Lei de Bragg (d_hkl) e Equação de Scherrer (cristalito)", icon: Atom },
-  { id: "cura_resinas", nome: "Cura e Resinas", desc: "Razão massa ↔ volume, fração de fibra/carga e banco de resinas", icon: Pipette },
+  { id: "compositos", categoria: "formulacao", nome: "Compósitos e Blendas", desc: "Conversão % wt ↔ % vol e densidade teórica", selo: "Balanço de massa e volume", icon: Layers },
+  { id: "polimeros", categoria: "formulacao", nome: "Polímeros e Resinas", desc: "Formulação em phr, EEW / AHEW e cargas", icon: Droplet },
+  { id: "ceramica", categoria: "formulacao", nome: "Síntese Cerâmica", desc: "Estequiometria de precursores e dopagem", icon: Flame },
+  { id: "solucoes", categoria: "formulacao", nome: "Soluções e Diluições", desc: "Sólidos, líquidos P.A. e diluição C₁V₁", icon: FlaskConical },
+  { id: "metais", categoria: "formulacao", nome: "Metais e Ligas", desc: "Conversão % at. ↔ % wt. e rendimento de fusão", icon: Cpu },
+  { id: "cura_resinas", categoria: "formulacao", nome: "Cura e Resinas", desc: "Razão massa ↔ volume, fração de fibra/carga e banco de resinas", icon: Pipette },
+  { id: "arquimedes", categoria: "caracterizacao", nome: "Arquimedes e Porosidade", desc: "Densidade aparente, absorção e porosidade (ASTM C20/C373)", icon: Scale },
+  { id: "mecanicos", categoria: "caracterizacao", nome: "Ensaios Mecânicos", desc: "Tração, compressão, tensão verdadeira e módulo de Young", icon: Gauge },
+  { id: "dureza", categoria: "caracterizacao", nome: "Dureza e Metalografia", desc: "Vickers, Brinell, conversão ASTM E140 e grão ASTM E112", icon: Microscope },
+  { id: "drx", categoria: "caracterizacao", nome: "DRX Rápido", desc: "Lei de Bragg (d_hkl) e Equação de Scherrer (cristalito)", icon: Atom },
+];
+
+const CATEGORIAS_MODULOS = [
+  { id: "formulacao", titulo: "Formulação" },
+  { id: "caracterizacao", titulo: "Caracterização" },
 ];
 
 export default function App() {
@@ -229,9 +234,9 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row p-3 sm:p-5 gap-5 max-w-[1440px] mx-auto">
       {/* SIDEBAR FLUTUANTE ARREDONDADA */}
-      <aside className="lg:w-72 lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] shrink-0 rounded-3xl bg-white dark:bg-[#141720] border border-slate-200/70 dark:border-white/8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between p-4">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between px-1">
+      <aside className="lg:w-64 lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] shrink-0 rounded-3xl bg-white dark:bg-[#141720] border border-slate-200/70 dark:border-white/8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between p-4">
+        <div className="flex flex-col min-h-0 flex-1 space-y-4">
+          <div className="flex items-center justify-between px-1 shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800/70 flex items-center justify-center">
                 <LabCalcLogo className="w-6! h-6!" />
@@ -264,31 +269,44 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-            {MODULOS.map((m) => {
-              const Icone = m.icon;
-              const ativo = abaAtiva === m.id;
-              const temaItem = TEMAS_MODULO[m.id] || TEMAS_MODULO.compositos;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setAbaAtiva(m.id)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                    ativo
-                      ? temaItem.sidebarAtivo
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+          <nav className="flex lg:flex-col gap-1.5 lg:gap-0 overflow-x-auto lg:overflow-y-auto pb-1 lg:pb-2 min-h-0">
+            {CATEGORIAS_MODULOS.map((cat, catIdx) => (
+              <div key={cat.id} className="contents lg:block">
+                <p
+                  className={`hidden lg:block text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 ${
+                    catIdx === 0 ? "mt-1" : "mt-4"
+                  } mb-1.5`}
                 >
-                  <Icone className={`w-4 h-4 shrink-0 ${ativo ? "text-white" : "text-slate-400"}`} />
-                  <span>{m.nome}</span>
-                </button>
-              );
-            })}
+                  {cat.titulo}
+                </p>
+                <div className="contents lg:flex lg:flex-col lg:gap-1">
+                  {MODULOS.filter((m) => m.categoria === cat.id).map((m) => {
+                    const Icone = m.icon;
+                    const ativo = abaAtiva === m.id;
+                    const temaItem = TEMAS_MODULO[m.id] || TEMAS_MODULO.compositos;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setAbaAtiva(m.id)}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-2xl text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                          ativo
+                            ? temaItem.sidebarAtivo
+                            : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                      >
+                        <Icone className={`w-4 h-4 shrink-0 ${ativo ? "text-white" : "text-slate-400"}`} />
+                        <span className="truncate">{m.nome}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </div>
 
-        <div className="hidden lg:flex flex-col gap-2 pt-4 border-t border-slate-100 dark:border-white/8">
+        <div className="hidden lg:flex flex-col gap-2 pt-4 border-t border-slate-100 dark:border-white/8 shrink-0">
           <button
             type="button"
             onClick={() => setPainelDadosAberto(true)}
