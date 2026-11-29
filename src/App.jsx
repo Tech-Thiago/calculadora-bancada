@@ -13,10 +13,10 @@ import {
   Microscope,
   Atom,
   Pipette,
-  Beaker,
   Wifi,
   WifiOff,
 } from "lucide-react";
+import LabCalcLogo from "./components/LabCalcLogo";
 import ModuloCompositos from "./modules/ModuloCompositos";
 import { TEMAS_MODULO } from "./utils/temaModulos";
 import { adicionarHistorico } from "./utils/storage";
@@ -233,13 +233,13 @@ export default function App() {
         <div className="space-y-5">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 flex items-center justify-center shadow-sm">
-                <Beaker className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800/70 flex items-center justify-center">
+                <LabCalcLogo className="w-6! h-6!" />
               </div>
               <div>
                 <h1 className="text-base font-extrabold tracking-tight leading-none">LabCalc</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Bancada · v1.0.0
+                  Bancada · v1.1.0
                 </p>
               </div>
             </div>
@@ -306,6 +306,13 @@ export default function App() {
             {modoEscuro ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
             <span>{modoEscuro ? "Modo Claro" : "Modo Escuro"}</span>
           </button>
+
+          <div className="pt-1.5 px-1 text-center text-[11px] leading-snug text-slate-400 dark:text-slate-500">
+            <p className="font-medium">
+              Desenvolvido por Thiago Silva
+            </p>
+            <p>Eng. de Materiais (UFG)</p>
+          </div>
         </div>
       </aside>
 
