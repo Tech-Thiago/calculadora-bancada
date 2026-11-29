@@ -174,14 +174,14 @@ export default function ModoBalanca({
 
           {/* Seletor de visualizacao (Lista completa vs Modo Foco) */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80 dark:border-white/10 no-print">
-            <div className="inline-grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+            <div className="inline-grid grid-cols-2 p-1 rounded-full bg-slate-200/75 border border-slate-300/70 dark:bg-slate-800/80 dark:border-transparent">
               <button
                 type="button"
                 onClick={() => setModoVisualizacao("lista")}
                 className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                   modoVisualizacao === "lista"
-                    ? "bg-white dark:bg-indigo-500 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-slate-900 dark:bg-indigo-500 text-white dark:text-white shadow-sm"
+                    : "text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 <List className="w-3.5 h-3.5" /> Lista completa
@@ -191,8 +191,8 @@ export default function ModoBalanca({
                 onClick={() => setModoVisualizacao("foco")}
                 className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                   modoVisualizacao === "foco"
-                    ? "bg-white dark:bg-indigo-500 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-slate-900 dark:bg-indigo-500 text-white dark:text-white shadow-sm"
+                    : "text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 <Focus className="w-3.5 h-3.5" /> Modo Foco
@@ -215,7 +215,7 @@ export default function ModoBalanca({
               <select
                 value={resolucaoBalanca}
                 onChange={(e) => onChangeResolucao(e.target.value)}
-                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-200 dark:border-white/10 pl-3 pr-8 py-2 text-xs font-medium tabular-nums text-slate-900 dark:text-white"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-300/80 dark:border-white/10 focus:border-slate-900 focus:outline-none pl-3 pr-8 py-2 text-xs font-medium tabular-nums text-slate-900 dark:text-white"
               >
                 {OPCOES_RESOLUCAO_BALANCA.map((op) => (
                   <option key={op.valor} value={op.valor}>
@@ -234,7 +234,7 @@ export default function ModoBalanca({
                 placeholder="Ex: LabNano / FCT"
                 value={metaFicha.laboratorio}
                 onChange={(e) => onChangeMetaFicha((p) => ({ ...p, laboratorio: e.target.value }))}
-                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-300/80 dark:border-white/10 focus:border-slate-900 focus:outline-none px-3 py-2 text-xs text-slate-900 dark:text-white"
               />
             </div>
 
@@ -247,7 +247,7 @@ export default function ModoBalanca({
                 placeholder="Ex: BTO-02"
                 value={metaFicha.lote}
                 onChange={(e) => onChangeMetaFicha((p) => ({ ...p, lote: e.target.value }))}
-                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-300/80 dark:border-white/10 focus:border-slate-900 focus:outline-none px-3 py-2 text-xs text-slate-900 dark:text-white"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function ModoBalanca({
                 placeholder="Nome do operador"
                 value={metaFicha.responsavel}
                 onChange={(e) => onChangeMetaFicha((p) => ({ ...p, responsavel: e.target.value }))}
-                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-300/80 dark:border-white/10 focus:border-slate-900 focus:outline-none px-3 py-2 text-xs text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -384,7 +384,7 @@ export default function ModoBalanca({
                       onChange={(e) =>
                         onAtualizarMassaReal(itemFoco.id, sanitizarNumeroDecimal(e.target.value))
                       }
-                      className="w-full rounded-xl bg-white dark:bg-[#141720] border border-slate-300 dark:border-white/15 px-4 py-3 text-base font-mono font-bold text-slate-900 dark:text-white"
+                      className="w-full rounded-xl bg-white dark:bg-[#141720] border border-slate-300/80 dark:border-white/15 focus:border-slate-900 focus:outline-none px-4 py-3 text-base font-mono font-bold text-slate-900 dark:text-white"
                     />
                   </div>
                   <div className="pt-4 sm:pt-5">
@@ -507,7 +507,7 @@ export default function ModoBalanca({
                           onChange={(e) =>
                             onAtualizarMassaReal(item.id, sanitizarNumeroDecimal(e.target.value))
                           }
-                          className="w-36 rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-200 dark:border-white/10 px-3 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-white"
+                          className="w-36 rounded-xl bg-slate-50 dark:bg-[#0b0d12] border border-slate-300/80 dark:border-white/10 focus:border-slate-900 focus:outline-none px-3 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-white"
                         />
                       </div>
                       <BadgeDesvio desvio={desvio} />

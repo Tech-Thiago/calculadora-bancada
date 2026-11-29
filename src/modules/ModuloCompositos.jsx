@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Plus, Trash2, Scale, Lock, Unlock, AlertTriangle } from "lucide-react";
 import reagentesData from "../data/reagentes.json";
 import { calcularComposito } from "../utils/calculoCompositos";
@@ -8,32 +8,10 @@ import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.compositos;
-
-const fmt1 = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-const fmt2 = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const fmt3 = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-});
-const fmtMax2 = new Intl.NumberFormat("pt-BR", {
-  maximumFractionDigits: 2,
-});
-
-function formatarNumero(valor, casas = 2) {
-  const num = Number(valor);
-  if (!Number.isFinite(num)) return "—";
-  if (casas === 3) return fmt3.format(num);
-  if (casas === 1) return fmt1.format(num);
-  return fmt2.format(num);
-}
 
 const CORES_PROPORCAO = [
   "bg-indigo-500",
@@ -44,7 +22,7 @@ const CORES_PROPORCAO = [
   "bg-violet-500",
 ];
 
-export default function ModuloCompositos({ onAbrirModoBalanca }) {
+function ModuloCompositos({ onAbrirModoBalanca }) {
   const [modoEntrada, setModoEntrada] = useState("vol");
   const [alvoTipo, setAlvoTipo] = useState("volume");
   const [alvoValor, setAlvoValor] = useState("50");
@@ -147,7 +125,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     autoCompletarMatriz && !temFracaoNegativa && somaSecundarios > 100.05;
 
   const mensagemExcessoSecundarios = secundariosExcedem100
-    ? `A soma dos componentes secundários (reforços/aditivos) está em ${formatarNumero(somaSecundarios, 1)}%, excedendo 100% em ${formatarNumero(somaSecundarios - 100, 1)}%. Com a trava de matriz ativa, a matriz foi reduzida a 0% — reduza os reforços/aditivos para até 100%.`
+    ? `A soma dos componentes secundários (reforços/aditivos) está em ${fmtNum(somaSecundarios, 1)}%, excedendo 100% em ${fmtNum(somaSecundarios - 100, 1)}%. Com a trava de matriz ativa, a matriz foi reduzida a 0% — reduza os reforços/aditivos para até 100%.`
     : "";
 
   const resultado = useMemo(
@@ -171,12 +149,12 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     if (!resultado.valido) return;
     onAbrirModoBalanca({
       titulo: "Compósitos e Blendas",
-      subtitulo: `Densidade teórica: ${formatarNumero(resultado.densidadeTeorica, 3)} g/cm³ · Total: ${formatarNumero(resultado.massaTotalG, 2)} g`,
+      subtitulo: `Densidade teórica: ${fmtNum(resultado.densidadeTeorica, 3)} g/cm³ · Total: ${fmtNum(resultado.massaTotalG, 2)} g`,
       itens: resultado.itens.map((item) => ({
         id: item.id,
         nome: item.nome,
         massaG: item.massaG,
-        detalhe: `${formatarNumero(item.wtPct, 1)}% wt · ${formatarNumero(item.volPct, 1)}% vol (${formatarNumero(item.volumeCm3, 2)} cm³)`,
+        detalhe: `${fmtNum(item.wtPct, 1)}% wt · ${fmtNum(item.volPct, 1)}% vol (${fmtNum(item.volumeCm3, 2)} cm³)`,
       })),
     });
   }
@@ -191,7 +169,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
             <button
               type="button"
               onClick={alternarTravaMatriz}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
             >
               {autoCompletarMatriz ? (
                 <Lock className={`w-3.5 h-3.5 ${tema.travaIcon}`} />
@@ -207,14 +185,14 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Base da composição
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoEntrada("vol")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "vol"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % vol
@@ -224,8 +202,8 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                   onClick={() => setModoEntrada("wt")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "wt"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % wt
@@ -406,7 +384,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                         className={`w-full h-1.5 rounded-lg cursor-pointer ${tema.sliderAccent}`}
                       />
                       <span className="text-[11px] font-mono text-slate-500 shrink-0 tabular-nums">
-                        máx. {fmtMax2.format(maxPermitido)}%
+                        máx. {fmtNumMax(maxPermitido, 2)}%
                       </span>
                     </div>
                   )}
@@ -442,7 +420,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                 Massa total a preparar
               </span>
               <div className="text-4xl font-mono font-bold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                {formatarNumero(resultado.massaTotalG, 2)}
+                {fmtNum(resultado.massaTotalG, 2)}
                 <span className="text-lg font-mono font-semibold text-slate-400 ml-1.5">g</span>
               </div>
 
@@ -450,13 +428,13 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Densidade teórica</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {formatarNumero(resultado.densidadeTeorica, 3)} g/cm³
+                    {fmtNum(resultado.densidadeTeorica, 3)} g/cm³
                   </span>
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Volume total</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {formatarNumero(resultado.volumeTotalCm3, 2)} cm³
+                    {fmtNum(resultado.volumeTotalCm3, 2)} cm³
                   </span>
                 </div>
               </div>
@@ -468,7 +446,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                 <div
                   key={item.id}
                   style={{ width: `${Math.max(0, Math.min(100, item.wtPct))}%` }}
-                  title={`${item.nome}: ${formatarNumero(item.wtPct, 1)}%`}
+                  title={`${item.nome}: ${fmtNum(item.wtPct, 1)}%`}
                   className={`${CORES_PROPORCAO[idx % CORES_PROPORCAO.length]} h-full rounded-full transition-all duration-300`}
                 />
               ))}
@@ -499,13 +477,13 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                         </div>
                       </td>
                       <td className="py-2.5 px-1.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
-                        {formatarNumero(item.volumeCm3, 2)} cm³
+                        {fmtNum(item.volumeCm3, 2)} cm³
                       </td>
                       <td className={`py-2.5 px-1.5 text-right font-mono font-bold whitespace-nowrap tabular-nums ${tema.valorItem}`}>
-                        {formatarNumero(item.massaG, 2)} g
+                        {fmtNum(item.massaG, 2)} g
                       </td>
                       <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
-                        {formatarNumero(item.wtPct, 1)}%
+                        {fmtNum(item.wtPct, 1)}%
                       </td>
                     </tr>
                   ))}
@@ -514,13 +492,13 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                   <tr className="bg-[var(--bg-subtle)] border-t border-slate-200">
                     <td className="py-2.5 pl-2.5 pr-1.5 font-bold text-slate-900">Total</td>
                     <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                      {formatarNumero(resultado.volumeTotalCm3, 2)} cm³
+                      {fmtNum(resultado.volumeTotalCm3, 2)} cm³
                     </td>
                     <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                      {formatarNumero(resultado.massaTotalG, 2)} g
+                      {fmtNum(resultado.massaTotalG, 2)} g
                     </td>
                     <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                      {formatarNumero(100, 1)}%
+                      {fmtNum(100, 1)}%
                     </td>
                   </tr>
                 </tfoot>
@@ -540,3 +518,5 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloCompositos);

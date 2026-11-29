@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect, useState } from "react";
+﻿import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import {
   Moon,
   Sun,
@@ -15,9 +15,9 @@ import {
   Pipette,
   Wifi,
   WifiOff,
+  BookOpen,
 } from "lucide-react";
 import LabCalcLogo from "./components/LabCalcLogo";
-import ModuloCompositos from "./modules/ModuloCompositos";
 import { TEMAS_MODULO } from "./utils/temaModulos";
 import { adicionarHistorico } from "./utils/storage";
 import {
@@ -28,6 +28,7 @@ import {
 } from "./utils/exportacao";
 import baseCientificaPubChem from "./data/base_cientifica_pubchem.json";
 
+const ModuloCompositos = lazy(() => import("./modules/ModuloCompositos"));
 const ModuloPolimeros = lazy(() => import("./modules/ModuloPolimeros"));
 const ModuloCeramica = lazy(() => import("./modules/ModuloCeramica"));
 const ModuloSolucoes = lazy(() => import("./modules/ModuloSolucoes"));
@@ -39,6 +40,7 @@ const ModuloDrx = lazy(() => import("./modules/ModuloDrx"));
 const ModuloCuraResinas = lazy(() => import("./modules/ModuloCuraResinas"));
 const PainelDados = lazy(() => import("./components/PainelDados"));
 const ModoBalanca = lazy(() => import("./components/ModoBalanca"));
+const ModalReferencias = lazy(() => import("./components/ModalReferencias"));
 
 const DATA_BASE_PUBCHEM = baseCientificaPubChem?.atualizado_em_utc
   ? new Date(baseCientificaPubChem.atualizado_em_utc).toLocaleDateString("pt-BR")
@@ -62,6 +64,8 @@ const CATEGORIAS_MODULOS = [
   { id: "caracterizacao", titulo: "Caracterização" },
 ];
 
+const MODULOS_POR_ID = Object.fromEntries(MODULOS.map((m) => [m.id, m]));
+
 export default function App() {
   const [abaAtiva, setAbaAtiva] = useState("compositos");
   const [linkInicial] = useState(() => lerLinkCompartilhado());
@@ -69,6 +73,7 @@ export default function App() {
   const [marcados, setMarcados] = useState({});
   const [massasReais, setMassasReais] = useState({});
   const [painelDadosAberto, setPainelDadosAberto] = useState(false);
+  const [modalReferenciasAberto, setModalReferenciasAberto] = useState(false);
   const [linkCopiado, setLinkCopiado] = useState(false);
   const [wakeLockAtivo, setWakeLockAtivo] = useState(false);
   const [online, setOnline] = useState(() =>
@@ -133,7 +138,7 @@ export default function App() {
     };
   }, [dadosBalanca]);
 
-  function abrirModoBalanca(payload, salvarNoHistorico = true) {
+  const abrirModoBalanca = useCallback((payload, salvarNoHistorico = true) => {
     setMarcados({});
     setMassasReais({});
     setLinkCopiado(false);
@@ -151,7 +156,17 @@ export default function App() {
       adicionarHistorico(payload);
     }
     setDadosBalanca(payload);
-  }
+  }, []);
+
+  const fecharPainelDados = useCallback(() => setPainelDadosAberto(false), []);
+  const abrirHistoricoPainel = useCallback(
+    (h) => abrirModoBalanca(h, false),
+    [abrirModoBalanca]
+  );
+  const fecharModalReferencias = useCallback(
+    () => setModalReferenciasAberto(false),
+    []
+  );
 
   function alternarItem(id) {
     setMarcados((prev) => {
@@ -227,7 +242,7 @@ export default function App() {
     );
   }
 
-  const moduloAtual = MODULOS.find((m) => m.id === abaAtiva) || MODULOS[0];
+  const moduloAtual = MODULOS_POR_ID[abaAtiva] || MODULOS[0];
   const IconeModulo = moduloAtual.icon;
   const temaAtual = TEMAS_MODULO[moduloAtual.id] || TEMAS_MODULO.compositos;
 
@@ -250,6 +265,15 @@ export default function App() {
             </div>
 
             <div className="flex lg:hidden items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setModalReferenciasAberto(true)}
+                className="p-2.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer"
+                title="Referências & Normas"
+                aria-label="Referências & Normas"
+              >
+                <BookOpen className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={() => setPainelDadosAberto(true)}
@@ -309,6 +333,15 @@ export default function App() {
         <div className="hidden lg:flex flex-col gap-2 pt-4 border-t border-slate-100 dark:border-white/8 shrink-0">
           <button
             type="button"
+            onClick={() => setModalReferenciasAberto(true)}
+            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
+          >
+            <BookOpen className="w-4 h-4 text-indigo-500" />
+            <span>Referências & Normas</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setPainelDadosAberto(true)}
             className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
           >
@@ -336,7 +369,7 @@ export default function App() {
 
       {/* AREA PRINCIPAL */}
       <div className="flex-1 min-w-0 flex flex-col gap-5">
-        <header className="rounded-3xl bg-white/90 dark:bg-[#141720]/90 backdrop-blur-md border border-slate-200/70 dark:border-white/8 px-6 py-5 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.06)] flex flex-wrap items-center justify-between gap-4">
+        <header className="rounded-3xl bg-white/95 dark:bg-[#141720]/95 border border-slate-200/70 dark:border-white/8 px-6 py-5 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.06)] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${temaAtual.headerIcon}`}>
               <IconeModulo className="w-5 h-5" />
@@ -393,15 +426,27 @@ export default function App() {
       {painelDadosAberto && (
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center text-xs font-mono text-white">
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center text-xs font-mono text-white">
               Carregando...
             </div>
           }
         >
           <PainelDados
-            onFechar={() => setPainelDadosAberto(false)}
-            onAbrirHistorico={(h) => abrirModoBalanca(h, false)}
+            onFechar={fecharPainelDados}
+            onAbrirHistorico={abrirHistoricoPainel}
           />
+        </Suspense>
+      )}
+
+      {modalReferenciasAberto && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center text-xs font-mono text-white">
+              Carregando...
+            </div>
+          }
+        >
+          <ModalReferencias onFechar={fecharModalReferencias} />
         </Suspense>
       )}
     </div>

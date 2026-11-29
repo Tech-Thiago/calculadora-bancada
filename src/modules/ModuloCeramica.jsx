@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Scale, AlertTriangle } from "lucide-react";
 import { PRECURSORES_CERAMICOS, ELEMENTOS_INFO } from "../data/tabelaPeriodica";
 import { parseFormula } from "../utils/formulaParser";
@@ -8,8 +8,11 @@ import BarraProporcao from "../components/BarraProporcao";
 import FormulaQuimica from "../components/FormulaQuimica";
 import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.ceramica;
 
@@ -29,15 +32,25 @@ const OPCOES_ELEMENTOS = ELEMENTOS_INFO.map((el) => ({
   dados: el,
 }));
 
-function escolherPrecursorPadrao(elemento) {
-  const achado = PRECURSORES_CERAMICOS.find((p) => {
+const PRECURSORES_POR_ELEMENTO = (() => {
+  const mapa = {};
+  for (const p of PRECURSORES_CERAMICOS) {
     const parsed = parseFormula(p.formula);
-    return parsed.valido && elemento in parsed.elementos;
-  });
+    if (!parsed.valido) continue;
+    for (const el of Object.keys(parsed.elementos)) {
+      if (!mapa[el]) mapa[el] = [];
+      mapa[el].push(p);
+    }
+  }
+  return mapa;
+})();
+
+function escolherPrecursorPadrao(elemento) {
+  const achado = PRECURSORES_POR_ELEMENTO[elemento]?.[0];
   return achado || { formula: "", nome: `Precursor de ${elemento}`, pureza: 99.0, alertas: [] };
 }
 
-export default function ModuloCeramica({ onAbrirModoBalanca }) {
+function ModuloCeramica({ onAbrirModoBalanca }) {
   const [formulaAlvo, setFormulaAlvo] = useState("BaTiO3");
   const [massaAlvoG, setMassaAlvoG] = useState("10");
   const [perdaPct, setPerdaPct] = useState("0");
@@ -141,13 +154,13 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
     if (!resultado.valido) return;
     onAbrirModoBalanca({
       titulo: `Síntese Cerâmica (${formulaAlvo})`,
-      subtitulo: `Produto alvo: ${resultado.massaPrepAlvoG.toFixed(4)} g · Precursores: ${resultado.massaTotalPrecursoresG.toFixed(4)} g`,
+      subtitulo: `Produto alvo: ${fmtNum(resultado.massaPrepAlvoG, 2)} g · Precursores: ${fmtNum(resultado.massaTotalPrecursoresG, 2)} g`,
       itens: resultado.itens.map((item, idx) => ({
         id: `${item.cation}-${idx}`,
         nome: `${item.formula} — ${item.nome}${item.ehDopante ? " (Dopante)" : ""}`,
         massaG: item.massaPesarG,
         alertas: item.alertas,
-        detalhe: `Fornece ${item.cation} · Pureza ${item.purezaPct}% · ${item.molsPrecursor.toFixed(5)} mol`,
+        detalhe: `Fornece ${item.cation} · Pureza ${fmtNumMax(item.purezaPct, 2)}% · ${fmtNum(item.molsPrecursor, 5)} mol`,
       })),
     });
   }
@@ -159,11 +172,25 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
         <section className="bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900">Fase cerâmica alvo</h3>
-            {formulaAlvo.trim() && (
-              <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
-                <FormulaQuimica formula={formulaAlvo} />
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <MenuExemplos
+                itens={EXEMPLOS_CERAMICA.map((ex) => ({
+                  id: ex.formula,
+                  titulo: ex.nome.replace(/\s*\([^)]*\)$/, ""),
+                  descricao: <FormulaQuimica formula={ex.formula} className="font-mono" />,
+                  badge: `${ex.massa} g`,
+                  onSelect: () => {
+                    setFormulaAlvo(ex.formula);
+                    setMassaAlvoG(ex.massa);
+                  },
+                }))}
+              />
+              {formulaAlvo.trim() && (
+                <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
+                  <FormulaQuimica formula={formulaAlvo} />
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -209,26 +236,6 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
               />
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-            {EXEMPLOS_CERAMICA.map((ex) => {
-              const rotuloBase = ex.nome.replace(/\s*\([^)]*\)$/, "");
-              return (
-                <button
-                  key={ex.formula}
-                  type="button"
-                  onClick={() => {
-                    setFormulaAlvo(ex.formula);
-                    setMassaAlvoG(ex.massa);
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {rotuloBase} (<FormulaQuimica formula={ex.formula} className="font-mono" />)
-                </button>
-              );
-            })}
-          </div>
         </section>
 
         <section className="bg-white p-6 space-y-4">
@@ -245,10 +252,7 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
             <div className="space-y-3">
               {cationsDetectados.map((el) => {
                 const prec = mapaPrecursores[el];
-                const opcoesCompativeis = PRECURSORES_CERAMICOS.filter((p) => {
-                  const r = parseFormula(p.formula);
-                  return r.valido && el in r.elementos;
-                });
+                const opcoesCompativeis = PRECURSORES_POR_ELEMENTO[el] || [];
 
                 return (
                   <div
@@ -316,7 +320,7 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
         <section className="bg-white p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900">Dopagem (% mol)</h3>
-            <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+            <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
               {[
                 { id: "nenhuma", label: "Nenhuma" },
                 { id: "substitucional", label: "Substitucional" },
@@ -328,8 +332,8 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
                   onClick={() => setDopagem((p) => ({ ...p, modo: op.id }))}
                   className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                     dopagem.modo === op.id
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   {op.label}
@@ -448,7 +452,7 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
                 Total de precursores a pesar
               </span>
               <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                {resultado.massaTotalPrecursoresG.toFixed(4)}
+                {fmtNum(resultado.massaTotalPrecursoresG, 2)}
                 <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
               </div>
 
@@ -456,13 +460,13 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Massa molar alvo</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.massaMolarAlvo.toFixed(3)} g/mol
+                    {fmtNum(resultado.massaMolarAlvo, 3)} g/mol
                   </span>
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Mols do produto</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.molsAlvo.toFixed(5)} mol
+                    {fmtNum(resultado.molsAlvo, 5)} mol
                   </span>
                 </div>
               </div>
@@ -493,7 +497,7 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
                       )}
                     </div>
                     <div className="text-xs font-mono text-slate-500 mt-0.5">
-                      Cátion {item.cation} · Pureza {item.purezaPct}% · {item.molsPrecursor.toFixed(5)} mol
+                      Cátion {item.cation} · Pureza {fmtNumMax(item.purezaPct, 2)}% · {fmtNum(item.molsPrecursor, 5)} mol
                     </div>
                     {item.alertas?.length > 0 && (
                       <div className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-300 mt-1">
@@ -502,7 +506,7 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
                     )}
                   </div>
                   <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                    {item.massaPesarG.toFixed(4)} g
+                    {fmtNum(item.massaPesarG, 2)} g
                   </div>
                 </div>
               ))}
@@ -521,3 +525,5 @@ export default function ModuloCeramica({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloCeramica);

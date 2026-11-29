@@ -20,7 +20,7 @@ export default function AtalhosEscala({
       <button
         type="button"
         onClick={() => aplicarMultiplicador(0.5)}
-        className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
+        className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
         title="Reduzir batelada pela metade"
       >
         ×0,5
@@ -28,7 +28,7 @@ export default function AtalhosEscala({
       <button
         type="button"
         onClick={() => aplicarMultiplicador(2)}
-        className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
+        className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
         title="Dobrar batelada"
       >
         ×2
@@ -38,7 +38,7 @@ export default function AtalhosEscala({
           key={p}
           type="button"
           onClick={() => (onPreset ? onPreset(p) : onChange(String(p)))}
-          className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
+          className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 transition cursor-pointer ${chipHover}`}
         >
           {p} {unidade}
         </button>

@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "IBM Plex Sans", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -12,6 +12,8 @@
   --bg-subtle: #f4f6fa;
   --bg-input: #f1f5f9;
   --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-input: rgba(203, 213, 225, 0.85);
+  --border-input-hover: #94a3b8;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -26,6 +28,8 @@
   --bg-subtle: #1b1f2b;
   --bg-input: #1e2330;
   --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-input: transparent;
+  --border-input-hover: var(--accent-ring);
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
@@ -138,7 +142,6 @@
     background-image:
       radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 45%),
       radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 45%);
-    background-attachment: fixed;
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
   }
@@ -148,12 +151,14 @@
   input[inputmode="numeric"] {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
   }
 }
 
 @layer utilities {
   .font-mono {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
   }
 }
 
@@ -210,14 +215,14 @@ input[type="number"] {
 .lab-workspace select {
   background-color: var(--bg-input);
   color: var(--text-primary);
-  border: 1.5px solid transparent;
+  border: 1.5px solid var(--border-input);
   border-radius: 0.875rem;
-  transition: all 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .lab-workspace input:not([type="range"]):hover,
 .lab-workspace select:hover {
-  border-color: var(--accent-ring);
+  border-color: var(--border-input-hover);
 }
 
 .lab-workspace input:not([type="range"]):focus,
