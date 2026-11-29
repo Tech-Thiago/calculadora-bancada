@@ -1,4 +1,4 @@
-﻿{
+{
   "schemaVersion": 1,
   "reagentes": [
     {
@@ -329,6 +329,694 @@
       "pureza_padrao_pct": 99.0,
       "alertas": [],
       "fonte": "CRC Handbook",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "poliester_isoftalica",
+      "nome": "Resina Poliéster Insaturada (isoftálica)",
+      "formula": null,
+      "apelidos": ["poliester isoftalica", "resina isoftalica", "up isoftalica", "poliester"],
+      "estado": "liquido",
+      "modulos": ["compositos", "polimeros"],
+      "densidade_g_cm3": 1.11,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["volatil", "usar_capela", "inflamavel"],
+      "fonte": "TDS típicas de resina poliéster isoftálica em estireno (ISO 1675 / ISO 2811; 1,10–1,12 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "ester_vinilica",
+      "nome": "Resina Éster Vinílica (bisfenol-A epóxi)",
+      "formula": null,
+      "apelidos": ["ester vinilica", "vinil ester", "derakane", "derakane 411"],
+      "estado": "liquido",
+      "modulos": ["compositos", "polimeros"],
+      "densidade_g_cm3": 1.046,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["volatil", "usar_capela", "inflamavel"],
+      "fonte": "INEOS/Ashland Derakane Momentum 411-350 TDS (líquida a 25 °C; curada 1,14 g/cm³ ASTM D792)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "poliol_oleo_mamona",
+      "nome": "Poliol Vegetal de Óleo de Mamona (PU 2K)",
+      "formula": null,
+      "apelidos": ["oleo de mamona", "poliol mamona", "castor oil", "poliol pu"],
+      "estado": "liquido",
+      "modulos": ["compositos", "polimeros"],
+      "densidade_g_cm3": 0.96,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["higroscopico"],
+      "fonte": "Literatura técnica de poliuretanos / óleo de mamona grau poliol (OHv típico 160–168 mg KOH/g; EW = 56100/OHv; 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null, "oh_valor_mg_koh_g": 164.0, "oh_ew_g_eq": 342.1 }
+      }
+    },
+    {
+      "id": "poliol_polieter_ppg2000",
+      "nome": "Poliol Poliéter PPG-2000 (Polipropilenoglicol)",
+      "formula": null,
+      "apelidos": ["ppg 2000", "ppg2000", "polipropilenoglicol", "poliol polieter"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 1.005,
+      "massa_molar_g_mol": 2000.0,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["higroscopico"],
+      "fonte": "Fichas técnicas comerciais de PPG-2000 (d = 1,00–1,01 g/cm³ a 25 °C; OHv típico 54–58 mg KOH/g)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null, "oh_valor_mg_koh_g": 56.1, "oh_ew_g_eq": 1000.0 }
+      }
+    },
+    {
+      "id": "isocianato_pmdi",
+      "nome": "Isocianato MDI Polimérico (PMDI, ~31% NCO)",
+      "formula": null,
+      "apelidos": ["pmdi", "mdi polimerico", "isocianato", "desmodur 44v20l", "voranate m229"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 1.23,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["usar_capela", "irritante_pele", "higroscopico"],
+      "fonte": "Covestro Desmodur 44V20L / Dow Voranate M229 TDS (30,5–32,5% NCO; EW = 4200/%NCO; 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "endurecedor", "ahew_g_eq": null, "nco_pct": 31.0, "nco_ew_g_eq": 135.5 }
+      }
+    },
+    {
+      "id": "silicone_rtv2_condensacao_base",
+      "nome": "Silicone RTV-2 Condensação Base (Elastosil M 4503)",
+      "formula": null,
+      "apelidos": ["rtv-2", "rtv2", "silicone condensacao", "elastosil m 4503", "borracha de silicone"],
+      "estado": "liquido",
+      "modulos": ["compositos", "polimeros"],
+      "densidade_g_cm3": 1.17,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Wacker Chemie ELASTOSIL M 4503 TDS (base não curada 1,17 g/cm³; curada 1,16 g/cm³ ISO 2781)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "catalisador_silicone_t40",
+      "nome": "Catalisador Estânico RTV-2 (Wacker T 40)",
+      "formula": null,
+      "apelidos": ["catalisador t40", "t 40", "catalisador silicone", "catalisador estanho rtv2"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 1.04,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["irritante_pele", "usar_capela"],
+      "fonte": "Wacker Catalyst T 40 SDS/TDS (DIN 51757 a 25 °C; dosagem padrão 2–4 phr)",
+      "especifico": {
+        "polimeros": { "papel": "endurecedor", "ahew_g_eq": null, "phr_padrao": 2.0 }
+      }
+    },
+    {
+      "id": "catalisador_sylgard_184_b",
+      "nome": "Agente de Cura Silicone PDMS (Sylgard 184 Parte B)",
+      "formula": null,
+      "apelidos": ["sylgard 184 parte b", "cura pdms", "agente de cura silicone", "curing agent sylgard"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 1.03,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Dow / Dow Corning SYLGARD 184 SDS/TDS (25 °C; razão padrão 10:1 = 10 phr)",
+      "especifico": {
+        "polimeros": { "papel": "endurecedor", "ahew_g_eq": null, "phr_padrao": 10.0 }
+      }
+    },
+    {
+      "id": "endurecedor_poliamida_140",
+      "nome": "Endurecedor Poliamida Reativa (Versamid 140)",
+      "formula": null,
+      "apelidos": ["poliamida", "versamid 140", "endurecedor poliamida", "ancamide"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 0.97,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["irritante_pele"],
+      "fonte": "Huntsman/Cognis Versamid 140 TDS (AHEW teórico 97 g/eq; uso típico 50–70 phr com DGEBA EEW 190)",
+      "especifico": {
+        "polimeros": { "papel": "endurecedor", "ahew_g_eq": 97.0, "phr_padrao": 52.0 }
+      }
+    },
+    {
+      "id": "endurecedor_anidrido_mhhpa",
+      "nome": "Anidrido Metilhexahidroftálico (MHHPA)",
+      "formula": "C9H12O3",
+      "apelidos": ["mhhpa", "anidrido", "endurecedor anidrido", "anidrido metilhexahidroftalico"],
+      "estado": "liquido",
+      "modulos": ["polimeros"],
+      "densidade_g_cm3": 1.162,
+      "massa_molar_g_mol": 168.19,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["corrosivo", "usar_capela", "higroscopico"],
+      "fonte": "Lee & Neville; TDS MHHPA (AEW ~168 g/eq; razão prática típica 80–85 phr com DGEBA)",
+      "especifico": {
+        "polimeros": { "papel": "endurecedor", "ahew_g_eq": null, "aew_g_eq": 168.0, "phr_padrao": 85.0 }
+      }
+    },
+    {
+      "id": "pp",
+      "nome": "Polipropileno (PP)",
+      "formula": "(C3H6)n",
+      "apelidos": ["pp", "polipropileno", "polypropylene"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 0.905,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Callister (0,90–0,91 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "pmma",
+      "nome": "Polimetacrilato de Metila (PMMA / Acrílico)",
+      "formula": "(C5H8O2)n",
+      "apelidos": ["pmma", "acrilico", "plexiglas", "polimetacrilato de metila"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 1.19,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Callister (1,17–1,20 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "abs",
+      "nome": "Acrilonitrila-Butadieno-Estireno (ABS)",
+      "formula": null,
+      "apelidos": ["abs", "terpolimero abs", "acrilonitrila butadieno estireno"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 1.05,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["higroscopico", "secar_estufa"],
+      "fonte": "Callister (1,04–1,06 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "pa6",
+      "nome": "Poliamida 6 (PA6 / Nylon 6)",
+      "formula": "(C6H11NO)n",
+      "apelidos": ["pa6", "nylon 6", "poliamida 6", "nailon 6"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 1.14,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["higroscopico", "secar_estufa"],
+      "fonte": "Callister (1,13–1,15 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "peek",
+      "nome": "Poliéter-Éter-Cetona (PEEK)",
+      "formula": "(C19H12O3)n",
+      "apelidos": ["peek", "polieter eter cetona", "termoplastico alto desempenho"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 1.30,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Callister (1,26–1,32 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "ptfe",
+      "nome": "Politetrafluoroetileno (PTFE / Teflon)",
+      "formula": "(C2F4)n",
+      "apelidos": ["ptfe", "teflon", "politetrafluoroetileno"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 2.17,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Callister (2,14–2,20 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "pvc_rigido",
+      "nome": "Policloreto de Vinila Rígido (PVC-U)",
+      "formula": "(C2H3Cl)n",
+      "apelidos": ["pvc", "pvc-u", "pvc rigido", "policloreto de vinila"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 1.40,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Callister (PVC rígido/não plastificado, faixa 1,30–1,58 g/cm³, típico 1,40 g/cm³ a 25 °C)",
+      "especifico": {
+        "polimeros": { "papel": "resina", "eew_g_eq": null }
+      }
+    },
+    {
+      "id": "aco_carbono_1020",
+      "nome": "Aço Carbono AISI 1020",
+      "formula": null,
+      "apelidos": ["aisi 1020", "sae 1020", "aco 1020", "aco carbono", "aco doce"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 7.87,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook / MatWeb (faixa 7,85–7,90 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "aco_carbono_1045",
+      "nome": "Aço Carbono AISI 1045",
+      "formula": null,
+      "apelidos": ["aisi 1045", "sae 1045", "aco 1045", "aco medio carbono"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 7.85,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook / MatWeb (faixa 7,85–7,87 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "aco_inox_304",
+      "nome": "Aço Inoxidável AISI 304",
+      "formula": null,
+      "apelidos": ["inox 304", "aisi 304", "aco inox 304", "18-8"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 7.93,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook (faixa austenítico 7,90–8,00 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "aco_inox_316l",
+      "nome": "Aço Inoxidável AISI 316L",
+      "formula": null,
+      "apelidos": ["inox 316l", "aisi 316l", "aco 316l", "316l"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 7.99,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook; preset calculoArquimedes.js (7,990 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "aluminio_1100",
+      "nome": "Alumínio Comercialmente Puro (AA 1100)",
+      "formula": null,
+      "apelidos": ["al 1100", "aa 1100", "aluminio 1100", "aluminio puro"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 2.71,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 99.0,
+      "alertas": [],
+      "fonte": "ASM Handbook (AA 1100 ≥ 99,0% Al; 2,71 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "liga_al_6061",
+      "nome": "Liga de Alumínio AA 6061",
+      "formula": null,
+      "apelidos": ["al 6061", "aa 6061", "6061-t6", "aluminio 6061"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 2.70,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook / Callister (2,70 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "liga_ti_6al_4v",
+      "nome": "Liga de Titânio Ti-6Al-4V (Grau 5)",
+      "formula": null,
+      "apelidos": ["ti-6al-4v", "ti6al4v", "titanio grau 5", "liga de titanio"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 4.43,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook; preset calculoArquimedes.js (4,430 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "cobre_c11000",
+      "nome": "Cobre Eletrolítico ETP (C11000)",
+      "formula": null,
+      "apelidos": ["cobre eletrolitico", "c11000", "cobre etp", "cobre"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 8.94,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 99.9,
+      "alertas": [],
+      "fonte": "ASM Handbook (C11000 mín. 99,9% Cu; faixa 8,94–8,96 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "latao_c26000",
+      "nome": "Latão Cartucho C26000 (70Cu-30Zn)",
+      "formula": null,
+      "apelidos": ["latao", "latao 70/30", "c26000", "brass"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 8.53,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook (Cu-30Zn; 8,53 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "bronze_c51000",
+      "nome": "Bronze Fosforoso ao Estanho C51000 (5% Sn)",
+      "formula": null,
+      "apelidos": ["bronze", "c51000", "bronze fosforoso", "bronze estanho"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 8.86,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "ASM Handbook (C51000; 8,86 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "niquel_puro",
+      "nome": "Níquel Puro (Ni)",
+      "formula": "Ni",
+      "apelidos": ["niquel", "ni", "niquel puro", "nickel"],
+      "estado": "solido",
+      "modulos": ["compositos", "metais", "arquimedes"],
+      "densidade_g_cm3": 8.902,
+      "massa_molar_g_mol": 58.693,
+      "pureza_padrao_pct": 99.9,
+      "alertas": [],
+      "fonte": "ASM Handbook (8,902 g/cm³ a 25 °C) / IUPAC",
+      "especifico": {}
+    },
+    {
+      "id": "zirconia_3ytzp",
+      "nome": "Zircônia Estabilizada com Ítria (3Y-TZP)",
+      "formula": null,
+      "apelidos": ["zirconia", "3y-tzp", "y-tzp", "ysz", "zro2"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 6.08,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 99.5,
+      "alertas": ["secar_estufa"],
+      "fonte": "Callister / literatura técnica (ZrO2 + 3 mol% Y2O3; calculoArquimedes.js 6,080 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "nitreto_silicio",
+      "nome": "Nitreto de Silício (Si3N4)",
+      "formula": "Si3N4",
+      "apelidos": ["si3n4", "nitreto de silicio", "silicon nitride"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 3.20,
+      "massa_molar_g_mol": 140.28,
+      "pureza_padrao_pct": 99.0,
+      "alertas": [],
+      "fonte": "CRC Handbook / Callister (3,17–3,20 g/cm³; calculoArquimedes.js 3,200 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "nitreto_aluminio",
+      "nome": "Nitreto de Alumínio (AlN)",
+      "formula": "AlN",
+      "apelidos": ["aln", "nitreto de aluminio", "aluminum nitride"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 3.26,
+      "massa_molar_g_mol": 40.989,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["higroscopico"],
+      "fonte": "CRC Handbook (densidade teórica 3,25–3,26 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "nitreto_boro_hexagonal",
+      "nome": "Nitreto de Boro Hexagonal (h-BN)",
+      "formula": "BN",
+      "apelidos": ["h-bn", "hbn", "nitreto de boro", "bn hexagonal"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 2.27,
+      "massa_molar_g_mol": 24.817,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["po_fino_mascara"],
+      "fonte": "CRC Handbook (densidade teórica cristalográfica 2,27 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "carbeto_boro",
+      "nome": "Carbeto de Boro (B4C)",
+      "formula": "B4C",
+      "apelidos": ["b4c", "carbeto de boro", "boron carbide"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 2.52,
+      "massa_molar_g_mol": 55.25,
+      "pureza_padrao_pct": 99.0,
+      "alertas": [],
+      "fonte": "CRC Handbook / literatura técnica (estequiométrico 2,52 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "oxido_magnesio",
+      "nome": "Óxido de Magnésio (MgO)",
+      "formula": "MgO",
+      "apelidos": ["mgo", "oxido de magnesio", "magnesia", "periclasio"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 3.58,
+      "massa_molar_g_mol": 40.304,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["higroscopico", "secar_estufa"],
+      "fonte": "CRC Handbook (densidade teórica 3,58 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "oxido_zinco",
+      "nome": "Óxido de Zinco (ZnO)",
+      "formula": "ZnO",
+      "apelidos": ["zno", "oxido de zinco", "zincita", "wurtzita"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 5.606,
+      "massa_molar_g_mol": 81.38,
+      "pureza_padrao_pct": 99.5,
+      "alertas": ["po_fino_mascara"],
+      "fonte": "CRC Handbook (fase wurtzita, 5,606 g/cm³ a 25 °C); IUPAC",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "titanato_bario",
+      "nome": "Titanato de Bário (BaTiO3)",
+      "formula": "BaTiO3",
+      "apelidos": ["batio3", "titanato de bario", "bto", "perovskita"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 6.02,
+      "massa_molar_g_mol": 233.19,
+      "pureza_padrao_pct": 99.5,
+      "alertas": [],
+      "fonte": "CRC Handbook (densidade teórica tetragonal 6,01–6,02 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "hidroxiapatita",
+      "nome": "Hidroxiapatita (HA)",
+      "formula": "Ca10(PO4)6(OH)2",
+      "apelidos": ["hidroxiapatita", "ha", "hap", "bioceramica", "fosfato de calcio"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 3.16,
+      "massa_molar_g_mol": 1004.61,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["secar_estufa"],
+      "fonte": "Literatura de biocerâmicas / CRC (densa típica 3,16 g/cm³; teórica pura 3,22 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "mulita",
+      "nome": "Mulita (3Al2O3·2SiO2)",
+      "formula": "3Al2O3·2SiO2",
+      "apelidos": ["mulita", "mullite", "aluminossilicato"],
+      "estado": "solido",
+      "modulos": ["compositos", "ceramica", "arquimedes"],
+      "densidade_g_cm3": 3.16,
+      "massa_molar_g_mol": 426.05,
+      "pureza_padrao_pct": 99.0,
+      "alertas": [],
+      "fonte": "CRC Handbook / literatura cerâmica (3,16–3,17 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "fibra_vidro_s",
+      "nome": "Fibra de Vidro Tipo S (S-2 Glass)",
+      "formula": null,
+      "apelidos": ["vidro s", "s-glass", "s2-glass", "fibra de vidro s"],
+      "estado": "solido",
+      "modulos": ["compositos", "arquimedes"],
+      "densidade_g_cm3": 2.46,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "AGY S-2 Glass TDS / Callister (2,46–2,49 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "fibra_carbono_hm",
+      "nome": "Fibra de Carbono Alto Módulo (HM)",
+      "formula": "C",
+      "apelidos": ["carbono hm", "cf hm", "m55j", "fibra carbono alto modulo"],
+      "estado": "solido",
+      "modulos": ["compositos", "arquimedes"],
+      "densidade_g_cm3": 1.91,
+      "massa_molar_g_mol": 12.011,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Toray M55J TDS / Chawla (HM típica 1,79–2,15 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "fibra_aramida_kevlar49",
+      "nome": "Fibra de Aramida (Kevlar 49)",
+      "formula": "(C14H10N2O2)n",
+      "apelidos": ["kevlar", "kevlar 49", "aramida", "fibra de aramida"],
+      "estado": "solido",
+      "modulos": ["compositos", "arquimedes"],
+      "densidade_g_cm3": 1.44,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "DuPont Kevlar 49 TDS / Chawla (1,44 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "fibra_basalto",
+      "nome": "Fibra de Basalto",
+      "formula": null,
+      "apelidos": ["basalto", "fibra de basalto", "basalt fiber"],
+      "estado": "solido",
+      "modulos": ["compositos", "arquimedes"],
+      "densidade_g_cm3": 2.75,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": [],
+      "fonte": "Chawla / literatura de compósitos (faixa 2,65–2,80 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "fibra_linho",
+      "nome": "Fibra Natural de Linho (Flax)",
+      "formula": null,
+      "apelidos": ["linho", "flax", "fibra natural", "fibra de linho"],
+      "estado": "solido",
+      "modulos": ["compositos"],
+      "densidade_g_cm3": 1.45,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["higroscopico", "secar_estufa"],
+      "fonte": "Chawla / literatura de biocompósitos (faixa 1,40–1,55 g/cm³)",
+      "especifico": {}
+    },
+    {
+      "id": "grafite_po",
+      "nome": "Grafite em Pó (cristalino)",
+      "formula": "C",
+      "apelidos": ["grafite", "graphite", "grafite em po", "carga condutiva"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros", "arquimedes"],
+      "densidade_g_cm3": 2.26,
+      "massa_molar_g_mol": 12.011,
+      "pureza_padrao_pct": 99.0,
+      "alertas": ["po_fino_mascara"],
+      "fonte": "CRC Handbook (densidade teórica cristalina 2,26 g/cm³)",
+      "especifico": {
+        "polimeros": { "papel": "carga" }
+      }
+    },
+    {
+      "id": "microesferas_vidro_k20",
+      "nome": "Microesferas Ocas de Vidro (3M Glass Bubbles K20)",
+      "formula": null,
+      "apelidos": ["microesferas de vidro", "glass bubbles", "k20", "carga leve"],
+      "estado": "solido",
+      "modulos": ["compositos", "polimeros"],
+      "densidade_g_cm3": 0.20,
+      "massa_molar_g_mol": null,
+      "pureza_padrao_pct": 100.0,
+      "alertas": ["po_fino_mascara"],
+      "fonte": "3M Glass Bubbles K20 TDS (densidade real de partícula 0,20 g/cm³; faixa 0,18–0,22 g/cm³)",
       "especifico": {
         "polimeros": { "papel": "carga" }
       }

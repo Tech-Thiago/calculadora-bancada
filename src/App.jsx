@@ -8,6 +8,11 @@ import {
   Flame,
   FlaskConical,
   Cpu,
+  Scale,
+  Gauge,
+  Microscope,
+  Atom,
+  Pipette,
   Beaker,
   Wifi,
   WifiOff,
@@ -27,6 +32,11 @@ const ModuloPolimeros = lazy(() => import("./modules/ModuloPolimeros"));
 const ModuloCeramica = lazy(() => import("./modules/ModuloCeramica"));
 const ModuloSolucoes = lazy(() => import("./modules/ModuloSolucoes"));
 const ModuloMetais = lazy(() => import("./modules/ModuloMetais"));
+const ModuloArquimedes = lazy(() => import("./modules/ModuloArquimedes"));
+const ModuloMecanicos = lazy(() => import("./modules/ModuloMecanicos"));
+const ModuloDurezaMetalografia = lazy(() => import("./modules/ModuloDurezaMetalografia"));
+const ModuloDrx = lazy(() => import("./modules/ModuloDrx"));
+const ModuloCuraResinas = lazy(() => import("./modules/ModuloCuraResinas"));
 const PainelDados = lazy(() => import("./components/PainelDados"));
 const ModoBalanca = lazy(() => import("./components/ModoBalanca"));
 
@@ -40,6 +50,11 @@ const MODULOS = [
   { id: "ceramica", nome: "Síntese Cerâmica", desc: "Estequiometria de precursores e dopagem", icon: Flame },
   { id: "solucoes", nome: "Soluções e Diluições", desc: "Sólidos, líquidos P.A. e diluição C₁V₁", icon: FlaskConical },
   { id: "metais", nome: "Metais e Ligas", desc: "Conversão % at. ↔ % wt. e rendimento de fusão", icon: Cpu },
+  { id: "arquimedes", nome: "Arquimedes e Porosidade", desc: "Densidade aparente, absorção e porosidade (ASTM C20/C373)", icon: Scale },
+  { id: "mecanicos", nome: "Ensaios Mecânicos", desc: "Tração, compressão, tensão verdadeira e módulo de Young", icon: Gauge },
+  { id: "dureza", nome: "Dureza e Metalografia", desc: "Vickers, Brinell, conversão ASTM E140 e grão ASTM E112", icon: Microscope },
+  { id: "drx", nome: "DRX Rápido", desc: "Lei de Bragg (d_hkl) e Equação de Scherrer (cristalito)", icon: Atom },
+  { id: "cura_resinas", nome: "Cura e Resinas", desc: "Razão massa ↔ volume, fração de fibra/carga e banco de resinas", icon: Pipette },
 ];
 
 export default function App() {
@@ -341,6 +356,11 @@ export default function App() {
             {abaAtiva === "ceramica" && <ModuloCeramica onAbrirModoBalanca={abrirModoBalanca} />}
             {abaAtiva === "solucoes" && <ModuloSolucoes onAbrirModoBalanca={abrirModoBalanca} />}
             {abaAtiva === "metais" && <ModuloMetais onAbrirModoBalanca={abrirModoBalanca} />}
+            {abaAtiva === "arquimedes" && <ModuloArquimedes />}
+            {abaAtiva === "mecanicos" && <ModuloMecanicos />}
+            {abaAtiva === "dureza" && <ModuloDurezaMetalografia />}
+            {abaAtiva === "drx" && <ModuloDrx />}
+            {abaAtiva === "cura_resinas" && <ModuloCuraResinas onAbrirModoBalanca={abrirModoBalanca} />}
           </Suspense>
         </main>
       </div>

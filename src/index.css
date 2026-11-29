@@ -76,6 +76,51 @@
   --accent-ring: rgba(56, 189, 248, 0.22);
 }
 
+[data-modulo="arquimedes"] {
+  --accent: #7c3aed;
+  --accent-ring: rgba(124, 58, 237, 0.16);
+}
+.dark [data-modulo="arquimedes"] {
+  --accent: #a78bfa;
+  --accent-ring: rgba(167, 139, 250, 0.22);
+}
+
+[data-modulo="mecanicos"] {
+  --accent: #e11d48;
+  --accent-ring: rgba(225, 29, 72, 0.16);
+}
+.dark [data-modulo="mecanicos"] {
+  --accent: #fb7185;
+  --accent-ring: rgba(251, 113, 133, 0.22);
+}
+
+[data-modulo="dureza"] {
+  --accent: #0d9488;
+  --accent-ring: rgba(13, 148, 136, 0.16);
+}
+.dark [data-modulo="dureza"] {
+  --accent: #2dd4bf;
+  --accent-ring: rgba(45, 212, 191, 0.22);
+}
+
+[data-modulo="drx"] {
+  --accent: #c026d3;
+  --accent-ring: rgba(192, 38, 211, 0.16);
+}
+.dark [data-modulo="drx"] {
+  --accent: #e879f9;
+  --accent-ring: rgba(232, 121, 249, 0.22);
+}
+
+[data-modulo="cura_resinas"] {
+  --accent: #ea580c;
+  --accent-ring: rgba(234, 88, 12, 0.16);
+}
+.dark [data-modulo="cura_resinas"] {
+  --accent: #fb923c;
+  --accent-ring: rgba(251, 146, 60, 0.22);
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-canvas);

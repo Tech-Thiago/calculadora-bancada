@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "sistemas": [
+    {
+      "id": "sis_epoxi_dgeba_teta",
+      "nome": "Epóxi DGEBA + TETA (estequiométrico)",
+      "familia": "epoxi",
+      "modo_calculo": "estequiometrico",
+      "parte_a": {
+        "id_reagente": "epoxi_dgeba",
+        "nome": "Resina Epóxi DGEBA (básica)",
+        "densidade_g_cm3": 1.16,
+        "pureza_pct": 100.0,
+        "eew_g_eq": 187.0,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "endurecedor_teta",
+        "nome": "Trietilenotetramina (TETA)",
+        "densidade_g_cm3": 0.982,
+        "pureza_pct": 97.0,
+        "ahew_g_eq": 24.4,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 13.0,
+      "razao_massica_a_b": "100 : 13.0",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": null,
+      "observacao_densidade": "Volumes calculados diretamente a partir de ρA (1,16 g/cm³) e ρB (0,982 g/cm³).",
+      "fonte": "Lee & Neville; ASTM D1652 (EEW 187 g/eq); CRC Handbook (TETA AHEW 24,4 g/eq)"
+    },
+    {
+      "id": "sis_epoxi_dgeba_poliamida140",
+      "nome": "Epóxi DGEBA + Poliamida (Versamid 140)",
+      "familia": "epoxi",
+      "modo_calculo": "estequiometrico",
+      "parte_a": {
+        "id_reagente": "epoxi_dgeba",
+        "nome": "Resina Epóxi DGEBA (básica)",
+        "densidade_g_cm3": 1.16,
+        "pureza_pct": 100.0,
+        "eew_g_eq": 187.0,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "endurecedor_poliamida_140",
+        "nome": "Endurecedor Poliamida Reativa (Versamid 140)",
+        "densidade_g_cm3": 0.97,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": 97.0,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 51.9,
+      "razao_massica_a_b": "100 : 51.9",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": null,
+      "observacao_densidade": "Volumes calculados diretamente a partir de ρA (1,16 g/cm³) e ρB (0,97 g/cm³).",
+      "fonte": "Lee & Neville; Huntsman/Cognis Versamid 140 TDS (AHEW 97 g/eq; uso típico 50–70 phr)"
+    },
+    {
+      "id": "sis_epoxi_dgeba_mhhpa",
+      "nome": "Epóxi DGEBA + Anidrido MHHPA",
+      "familia": "epoxi",
+      "modo_calculo": "phr",
+      "parte_a": {
+        "id_reagente": "epoxi_dgeba",
+        "nome": "Resina Epóxi DGEBA (básica)",
+        "densidade_g_cm3": 1.16,
+        "pureza_pct": 100.0,
+        "eew_g_eq": 187.0,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "endurecedor_anidrido_mhhpa",
+        "nome": "Anidrido Metilhexahidroftálico (MHHPA)",
+        "densidade_g_cm3": 1.162,
+        "pureza_pct": 99.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": 168.0,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 85.0,
+      "razao_massica_a_b": "100 : 85.0",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": null,
+      "observacao_densidade": "Razão prática típica de 85 phr (fator estequiométrico k ≈ 0,95 sobre AEW 168 g/eq); requer acelerador amínico/imidazol e cura térmica.",
+      "fonte": "Lee & Neville; Huntsman/Araldite TDS (MHHPA AEW ~168 g/eq; faixa prática 80–85 phr)"
+    },
+    {
+      "id": "sis_poliester_isoftalica_mekp",
+      "nome": "Poliéster Isoftálica + MEKP (50%)",
+      "familia": "poliester",
+      "modo_calculo": "phr",
+      "parte_a": {
+        "id_reagente": "poliester_isoftalica",
+        "nome": "Resina Poliéster Insaturada (isoftálica)",
+        "densidade_g_cm3": 1.11,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "catalisador_mekp",
+        "nome": "Peróxido de Metil Etil Cetona (MEKP)",
+        "densidade_g_cm3": 1.17,
+        "pureza_pct": 50.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 1.5,
+      "razao_massica_a_b": "100 : 1.5",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": null,
+      "observacao_densidade": "Volumes calculados diretamente a partir de ρA (1,11 g/cm³) e ρB (1,17 g/cm³); dosagem de iniciador típica 1–2 phr.",
+      "fonte": "Literatura técnica de poliéster insaturado; TDS isoftálica (ISO 1675/2811)"
+    },
+    {
+      "id": "sis_ester_vinilica_mekp",
+      "nome": "Éster Vinílica (Derakane 411-350) + MEKP (50%)",
+      "familia": "ester_vinilica",
+      "modo_calculo": "phr",
+      "parte_a": {
+        "id_reagente": "ester_vinilica",
+        "nome": "Resina Éster Vinílica (bisfenol-A epóxi)",
+        "densidade_g_cm3": 1.046,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "catalisador_mekp",
+        "nome": "Peróxido de Metil Etil Cetona (MEKP)",
+        "densidade_g_cm3": 1.17,
+        "pureza_pct": 50.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 1.5,
+      "razao_massica_a_b": "100 : 1.5",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": 1.14,
+      "observacao_densidade": "Volumes calculados por ρA (1,046 g/cm³) e ρB (1,17 g/cm³); resina curada típica 1,12–1,15 g/cm³.",
+      "fonte": "INEOS/Ashland Derakane Momentum 411-350 TDS (25 °C; ASTM D792)"
+    },
+    {
+      "id": "sis_pu2k_mamona_pmdi",
+      "nome": "Poliuretano PU 2K (Poliol Mamona + PMDI, Índice 100)",
+      "familia": "poliuretano",
+      "modo_calculo": "phr",
+      "parte_a": {
+        "id_reagente": "poliol_oleo_mamona",
+        "nome": "Poliol Vegetal de Óleo de Mamona (PU 2K)",
+        "densidade_g_cm3": 0.96,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": 342.1
+      },
+      "parte_b": {
+        "id_reagente": "isocianato_pmdi",
+        "nome": "Isocianato MDI Polimérico (PMDI, ~31% NCO)",
+        "densidade_g_cm3": 1.23,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": 135.5
+      },
+      "phr_padrao": 39.6,
+      "razao_massica_a_b": "100 : 39.6",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": null,
+      "observacao_densidade": "Volumes calculados por ρA (0,96 g/cm³) e ρB (1,23 g/cm³); razão mássica para Índice NCO:OH = 100 ((135,5 / 342,1) × 100).",
+      "fonte": "Covestro Desmodur 44V20L TDS; literatura técnica PU (óleo de mamona OHv ~164 mg KOH/g)"
+    },
+    {
+      "id": "sis_pu2k_smooth_cast_300",
+      "nome": "Poliuretano PU 2K Rígido (Smooth-Cast 300)",
+      "familia": "poliuretano",
+      "modo_calculo": "razao_massica",
+      "parte_a": {
+        "id_reagente": null,
+        "nome": "Smooth-Cast 300 Parte A",
+        "densidade_g_cm3": null,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": null,
+        "nome": "Smooth-Cast 300 Parte B",
+        "densidade_g_cm3": null,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 90.0,
+      "razao_massica_a_b": "100 : 90",
+      "razao_volumetrica_a_b": "1 : 1",
+      "conversao_volume_por_densidade": false,
+      "densidade_mistura_curada_g_cm3": 1.05,
+      "observacao_densidade": "TDS oficial Smooth-On publica apenas razão volumétrica direta (1A:1B) e densidade da mistura curada (1,05 g/cm³); informe ρA e ρB do lote caso deseje conversão via densidades individuais.",
+      "fonte": "Smooth-On Smooth-Cast 300 TDS (100A:90B m/m; 1A:1B v/v; SG mistura curada 1,05 g/cm³)"
+    },
+    {
+      "id": "sis_silicone_sylgard_184",
+      "nome": "Silicone PDMS Adição (Dow SYLGARD 184)",
+      "familia": "silicone_rtv2",
+      "modo_calculo": "razao_massica",
+      "parte_a": {
+        "id_reagente": null,
+        "nome": "Base Silicone PDMS (Sylgard 184 Parte A)",
+        "densidade_g_cm3": 1.11,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "catalisador_sylgard_184_b",
+        "nome": "Agente de Cura Silicone PDMS (Sylgard 184 Parte B)",
+        "densidade_g_cm3": 1.03,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 10.0,
+      "razao_massica_a_b": "10 : 1",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": 1.03,
+      "observacao_densidade": "Base líquida A = 1,11 g/cm³ e Agente B = 1,03 g/cm³ (curado = 1,03 g/cm³); parte_a.id_reagente mantido null pois silicone_pdms em reagentes.json registra 1,03 g/cm³ (elastômero curado).",
+      "fonte": "Dow SYLGARD 184 SDS/TDS (25 °C: Base A 1,11 g/cm³, Agente B 1,03 g/cm³, curado 1,03 g/cm³; 10:1 m/m)"
+    },
+    {
+      "id": "sis_silicone_elastosil_m4601",
+      "nome": "Silicone RTV-2 Adição (Wacker ELASTOSIL M 4601 A/B)",
+      "familia": "silicone_rtv2",
+      "modo_calculo": "razao_massica",
+      "parte_a": {
+        "id_reagente": null,
+        "nome": "ELASTOSIL M 4601 Comp. A",
+        "densidade_g_cm3": 1.14,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": null,
+        "nome": "ELASTOSIL M 4601 Comp. B",
+        "densidade_g_cm3": 1.01,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 11.11,
+      "razao_massica_a_b": "9 : 1",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": 1.13,
+      "observacao_densidade": "Volumes calculados diretamente por ρA (1,14 g/cm³) e ρB (1,01 g/cm³); curado 1,13 g/cm³ (ISO 2781).",
+      "fonte": "Wacker Chemie ELASTOSIL M 4601 A/B TDS (9:1 m/m; ISO 2781)"
+    },
+    {
+      "id": "sis_silicone_elastosil_m4503_t40",
+      "nome": "Silicone RTV-2 Condensação (ELASTOSIL M 4503 + T 40)",
+      "familia": "silicone_rtv2",
+      "modo_calculo": "phr",
+      "parte_a": {
+        "id_reagente": "silicone_rtv2_condensacao_base",
+        "nome": "Silicone RTV-2 Condensação Base (Elastosil M 4503)",
+        "densidade_g_cm3": 1.17,
+        "pureza_pct": 100.0,
+        "eew_g_eq": null,
+        "oh_ew_g_eq": null
+      },
+      "parte_b": {
+        "id_reagente": "catalisador_silicone_t40",
+        "nome": "Catalisador Estânico RTV-2 (Wacker T 40)",
+        "densidade_g_cm3": 1.04,
+        "pureza_pct": 100.0,
+        "ahew_g_eq": null,
+        "aew_g_eq": null,
+        "nco_ew_g_eq": null
+      },
+      "phr_padrao": 2.0,
+      "razao_massica_a_b": "100 : 2.0",
+      "razao_volumetrica_a_b": null,
+      "conversao_volume_por_densidade": true,
+      "densidade_mistura_curada_g_cm3": 1.16,
+      "observacao_densidade": "Volumes calculados por ρA (1,17 g/cm³) e ρB (1,04 g/cm³ DIN 51757); dosagem T 40 ajustável de 2 a 4 phr.",
+      "fonte": "Wacker ELASTOSIL M 4503 TDS & Catalyst T 40 SDS (2–4 wt%; curado 1,16 g/cm³ ISO 2781)"
+    }
+  ]
+}
