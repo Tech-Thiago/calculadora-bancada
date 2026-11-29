@@ -45,7 +45,7 @@ const DATA_BASE_PUBCHEM = baseCientificaPubChem?.atualizado_em_utc
   : "Não informada";
 
 const MODULOS = [
-  { id: "compositos", nome: "Compósitos e Blendas", desc: "Conversão % wt ↔ % vol e densidade teórica", icon: Layers },
+  { id: "compositos", nome: "Compósitos e Blendas", desc: "Conversão % wt ↔ % vol e densidade teórica", selo: "Balanço de massa e volume", icon: Layers },
   { id: "polimeros", nome: "Polímeros e Resinas", desc: "Formulação em phr, EEW / AHEW e cargas", icon: Droplet },
   { id: "ceramica", nome: "Síntese Cerâmica", desc: "Estequiometria de precursores e dopagem", icon: Flame },
   { id: "solucoes", nome: "Soluções e Diluições", desc: "Sólidos, líquidos P.A. e diluição C₁V₁", icon: FlaskConical },
@@ -322,7 +322,7 @@ export default function App() {
                   {moduloAtual.nome}
                 </h2>
                 <span className={`text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border ${temaAtual.headerBadge}`}>
-                  {temaAtual.nomeCurto}
+                  {moduloAtual.selo || temaAtual.nomeCurto}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
