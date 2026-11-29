@@ -1,4 +1,6 @@
-﻿const CORES_BARRA = [
+﻿import { fmtNum } from "./formatacaoUI";
+
+const CORES_BARRA = [
   "bg-indigo-500",
   "bg-sky-500",
   "bg-emerald-500",
@@ -21,7 +23,7 @@ export default function BarraProporcao({ titulo, segmentos = [] }) {
           <div
             key={seg.id || idx}
             style={{ width: `${Math.max(0, Math.min(100, seg.pct))}%` }}
-            title={`${seg.nome}: ${seg.pct.toFixed(2)}%`}
+            title={`${seg.nome}: ${fmtNum(seg.pct, 1)}%`}
             className={`${CORES_BARRA[idx % CORES_BARRA.length]} h-full rounded-full transition-all duration-300`}
           />
         ))}
@@ -37,7 +39,7 @@ export default function BarraProporcao({ titulo, segmentos = [] }) {
               {seg.nome}
             </span>
             <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
-              {seg.pct.toFixed(1)}%
+              {fmtNum(seg.pct, 1)}%
             </span>
           </li>
         ))}

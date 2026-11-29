@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import {
   EXEMPLOS_ARQUIMEDES_PRESET,
@@ -8,30 +8,33 @@ import {
   calcularDensidadeAgua,
 } from "../utils/calculoArquimedes";
 import BarraProporcao from "../components/BarraProporcao";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtExp } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.arquimedes;
 
 function formatarDensidade(valorKgM3, unidadeDensidade) {
   if (unidadeDensidade === "kg/m3") {
-    return `${valorKgM3.toFixed(1)} kg/m³`;
+    return `${fmtNum(valorKgM3, 1)} kg/m³`;
   }
-  return `${(valorKgM3 / 1000).toFixed(4)} g/cm³`;
+  return `${fmtNum(valorKgM3 / 1000, 3)} g/cm³`;
 }
 
 function formatarDensidadePrincipal(valorKgM3, unidadeDensidade) {
   if (unidadeDensidade === "kg/m3") {
     return {
-      principal: valorKgM3.toFixed(1),
+      principal: fmtNum(valorKgM3, 1),
       unidade: "kg/m³",
-      secundaria: `${(valorKgM3 / 1000).toFixed(4)} g/cm³`,
+      secundaria: `${fmtNum(valorKgM3 / 1000, 3)} g/cm³`,
     };
   }
   return {
-    principal: (valorKgM3 / 1000).toFixed(4),
+    principal: fmtNum(valorKgM3 / 1000, 3),
     unidade: "g/cm³",
-    secundaria: `${valorKgM3.toFixed(1)} kg/m³`,
+    secundaria: `${fmtNum(valorKgM3, 1)} kg/m³`,
   };
 }
 
@@ -39,7 +42,7 @@ function formatarNumeroLimpo(num, casas = 4) {
   return String(Number(num.toFixed(casas)));
 }
 
-export default function ModuloArquimedes() {
+function ModuloArquimedes() {
   const exemploInicial = EXEMPLOS_ARQUIMEDES_PRESET[0];
 
   const [unidadeMassa, setUnidadeMassa] = useState(exemploInicial.unidadeMassa);
@@ -170,9 +173,19 @@ export default function ModuloArquimedes() {
             <h3 className="text-sm font-bold text-slate-900">
               Parâmetros do ensaio e líquido de imersão
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
-              Princípio de Arquimedes
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <MenuExemplos
+                itens={EXEMPLOS_ARQUIMEDES_PRESET.map((ex) => ({
+                  id: ex.nome,
+                  titulo: ex.nome,
+                  descricao: `D=${ex.massaSeca.replace(".", ",")} · W=${ex.massaUmida.replace(".", ",")} · S=${ex.massaImersa.replace(".", ",")} ${ex.unidadeMassa}`,
+                  onSelect: () => aplicarExemplo(ex.nome),
+                }))}
+              />
+              <span className="text-[11px] font-mono text-slate-400">
+                Princípio de Arquimedes
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -180,14 +193,14 @@ export default function ModuloArquimedes() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Líquido de imersão
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoLiquido("agua")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoLiquido === "agua"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Água (Kell)
@@ -197,8 +210,8 @@ export default function ModuloArquimedes() {
                   onClick={() => setModoLiquido("manual")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoLiquido === "manual"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Manual
@@ -210,7 +223,7 @@ export default function ModuloArquimedes() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Unidade das massas
               </label>
-              <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 {["g", "mg", "kg"].map((u) => (
                   <button
                     key={u}
@@ -218,8 +231,8 @@ export default function ModuloArquimedes() {
                     onClick={() => setUnidadeMassa(u)}
                     className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                       unidadeMassa === u
-                        ? tema.pillAtiva
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
                     }`}
                   >
                     {u}
@@ -232,14 +245,14 @@ export default function ModuloArquimedes() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Unidade de densidade
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => alternarUnidadeDensidade("g/cm3")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     unidadeDensidade === "g/cm3"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   g/cm³
@@ -249,8 +262,8 @@ export default function ModuloArquimedes() {
                   onClick={() => alternarUnidadeDensidade("kg/m3")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     unidadeDensidade === "kg/m3"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   kg/m³
@@ -279,14 +292,14 @@ export default function ModuloArquimedes() {
                       placeholder="20"
                       className="w-full px-3.5 py-2.5 text-sm font-mono font-semibold"
                     />
-                    <div className="grid grid-cols-2 p-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 shrink-0">
+                    <div className={`grid grid-cols-2 p-1 rounded-full shrink-0 ${TRILHO_PILL_CLARO}`}>
                       <button
                         type="button"
                         onClick={() => alternarUnidadeTemperatura("C")}
                         className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                           unidadeTemperatura === "C"
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         °C
@@ -296,8 +309,8 @@ export default function ModuloArquimedes() {
                         onClick={() => alternarUnidadeTemperatura("K")}
                         className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                           unidadeTemperatura === "K"
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         K
@@ -314,11 +327,11 @@ export default function ModuloArquimedes() {
                           ρ<sub>L</sub> calculada · {infoAgua.modelo}
                         </span>
                         <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
-                          {infoAgua.densidadeGCm3.toFixed(6)} g/cm³
+                          {fmtNum(infoAgua.densidadeGCm3, 6)} g/cm³
                         </span>
                       </div>
                       <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
-                        {infoAgua.densidadeKgM3.toFixed(2)} kg/m³
+                        {fmtNum(infoAgua.densidadeKgM3, 2)} kg/m³
                       </span>
                     </div>
                   ) : (
@@ -331,49 +344,33 @@ export default function ModuloArquimedes() {
             </div>
           ) : (
             <div className="p-4 bg-slate-50 space-y-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-[11px] font-semibold text-slate-500">
                   Densidade do líquido ({labelUnidadeDensidade})
                 </label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={densidadeLiquido}
-                  onChange={(e) => setDensidadeLiquido(sanitizarNumeroDecimal(e.target.value))}
-                  placeholder={unidadeDensidade === "kg/m3" ? "789" : "0.789"}
-                  className="w-full sm:max-w-xs px-3.5 py-2.5 text-sm font-mono font-semibold"
+                <MenuExemplos
+                  label="Líquidos"
+                  itens={LIQUIDOS_IMERSAO_PRESET.map((liq) => ({
+                    id: liq.nome,
+                    titulo: liq.nome,
+                    badge:
+                      liq.densidadeGCm3 !== null
+                        ? `${fmtNum(liq.densidadeGCm3, 3)} g/cm³`
+                        : "Kell",
+                    onSelect: () => selecionarLiquidoPreset(liq),
+                  }))}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-slate-400 mr-1">Líquidos:</span>
-                {LIQUIDOS_IMERSAO_PRESET.map((liq) => (
-                  <button
-                    key={liq.nome}
-                    type="button"
-                    onClick={() => selecionarLiquidoPreset(liq)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                  >
-                    {liq.nome}
-                    {liq.densidadeGCm3 !== null ? ` (${liq.densidadeGCm3.toFixed(3)})` : ""}
-                  </button>
-                ))}
-              </div>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={densidadeLiquido}
+                onChange={(e) => setDensidadeLiquido(sanitizarNumeroDecimal(e.target.value))}
+                placeholder={unidadeDensidade === "kg/m3" ? "789" : "0.789"}
+                className="w-full sm:max-w-xs px-3.5 py-2.5 text-sm font-mono font-semibold"
+              />
             </div>
           )}
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-            {EXEMPLOS_ARQUIMEDES_PRESET.map((ex) => (
-              <button
-                key={ex.nome}
-                type="button"
-                onClick={() => aplicarExemplo(ex.nome)}
-                className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-              >
-                {ex.nome}
-              </button>
-            ))}
-          </div>
         </section>
 
         <section className="bg-white p-6 space-y-5">
@@ -436,15 +433,26 @@ export default function ModuloArquimedes() {
                 Densidade teórica — ρ<sub>th</sub> ({labelUnidadeDensidade}){" "}
                 <span className="font-normal text-slate-400">· opcional</span>
               </label>
-              {densidadeTeorica.trim() !== "" && (
-                <button
-                  type="button"
-                  onClick={() => setDensidadeTeorica("")}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
-                >
-                  <X className="w-3 h-3" /> Limpar
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                <MenuExemplos
+                  label="Referências"
+                  itens={MATERIAIS_DENSIDADE_TEORICA_PRESET.map((mat) => ({
+                    id: mat.nome,
+                    titulo: mat.nome,
+                    badge: `${fmtNum(mat.densidadeGCm3, 3)} g/cm³`,
+                    onSelect: () => selecionarDensidadeTeoricaPreset(mat),
+                  }))}
+                />
+                {densidadeTeorica.trim() !== "" && (
+                  <button
+                    type="button"
+                    onClick={() => setDensidadeTeorica("")}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                  >
+                    <X className="w-3 h-3" /> Limpar
+                  </button>
+                )}
+              </div>
             </div>
 
             <input
@@ -459,20 +467,6 @@ export default function ModuloArquimedes() {
               }
               className="w-full sm:max-w-xs px-3.5 py-2.5 text-sm font-mono font-semibold"
             />
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-slate-400 mr-1">Referência:</span>
-              {MATERIAIS_DENSIDADE_TEORICA_PRESET.map((mat) => (
-                <button
-                  key={mat.nome}
-                  type="button"
-                  onClick={() => selecionarDensidadeTeoricaPreset(mat)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {mat.nome} ({mat.densidadeGCm3.toFixed(3)})
-                </button>
-              ))}
-            </div>
           </div>
         </section>
       </div>
@@ -519,7 +513,7 @@ export default function ModuloArquimedes() {
                     Poros. aparente (P<sub className="pr-0.5">A</sub>)
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.porosidadeAparentePct.toFixed(2)}%
+                    {fmtNum(resultado.porosidadeAparentePct, 2)}%
                   </span>
                 </div>
                 <div>
@@ -527,7 +521,7 @@ export default function ModuloArquimedes() {
                     Absorção (A)
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.absorcaoLiquidoPct.toFixed(2)}%
+                    {fmtNum(resultado.absorcaoLiquidoPct, 2)}%
                   </span>
                 </div>
                 <div>
@@ -606,11 +600,11 @@ export default function ModuloArquimedes() {
                     Volume exterior (V)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultado.volumeExteriorM3.toExponential(4)} m³
+                    {fmtExp(resultado.volumeExteriorM3, 4)} m³
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultado.volumeExteriorCm3.toFixed(4)} cm³
+                  {fmtNum(resultado.volumeExteriorCm3, 2)} cm³
                 </div>
               </div>
 
@@ -620,11 +614,11 @@ export default function ModuloArquimedes() {
                     Volume impermeável (V<sub className="pr-0.5">imp</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultado.volumeImpermeavelM3.toExponential(4)} m³
+                    {fmtExp(resultado.volumeImpermeavelM3, 4)} m³
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultado.volumeImpermeavelCm3.toFixed(4)} cm³
+                  {fmtNum(resultado.volumeImpermeavelCm3, 2)} cm³
                 </div>
               </div>
 
@@ -634,11 +628,11 @@ export default function ModuloArquimedes() {
                     Volume poros abertos (V<sub className="pr-0.5">op</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultado.volumePorosAbertosM3.toExponential(4)} m³
+                    {fmtExp(resultado.volumePorosAbertosM3, 4)} m³
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultado.volumePorosAbertosCm3.toFixed(4)} cm³
+                  {fmtNum(resultado.volumePorosAbertosCm3, 2)} cm³
                 </div>
               </div>
 
@@ -652,7 +646,7 @@ export default function ModuloArquimedes() {
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultado.densidadeRelativaAparente.toFixed(4)}
+                  {fmtNum(resultado.densidadeRelativaAparente, 3)}
                 </div>
               </div>
 
@@ -663,7 +657,7 @@ export default function ModuloArquimedes() {
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
                     {modoLiquido === "agua"
-                      ? `Água · ${resultado.entradasSI.temperaturaAguaC.toFixed(2)} °C (${resultado.entradasSI.temperaturaAguaK.toFixed(2)} K)`
+                      ? `Água · ${fmtNum(resultado.entradasSI.temperaturaAguaC, 2)} °C (${fmtNum(resultado.entradasSI.temperaturaAguaK, 2)} K)`
                       : "Líquido manual"}
                   </div>
                 </div>
@@ -684,7 +678,7 @@ export default function ModuloArquimedes() {
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultado.densificacaoPct.toFixed(2)}%
+                      {fmtNum(resultado.densificacaoPct, 2)}%
                     </div>
                   </div>
 
@@ -698,7 +692,7 @@ export default function ModuloArquimedes() {
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultado.porosidadeTotalPct.toFixed(2)}%
+                      {fmtNum(resultado.porosidadeTotalPct, 2)}%
                     </div>
                   </div>
 
@@ -712,7 +706,7 @@ export default function ModuloArquimedes() {
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultado.porosidadeFechadaPct.toFixed(2)}%
+                      {fmtNum(resultado.porosidadeFechadaPct, 2)}%
                     </div>
                   </div>
                 </>
@@ -724,3 +718,5 @@ export default function ModuloArquimedes() {
     </div>
   );
 }
+
+export default memo(ModuloArquimedes);

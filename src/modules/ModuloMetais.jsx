@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Plus, Trash2, Scale, Lock, Unlock } from "lucide-react";
 import { calcularLigaMetalica, LIGAS_PRESET } from "../utils/calculoMetais";
 import { ELEMENTOS_INFO } from "../data/tabelaPeriodica";
@@ -6,8 +6,11 @@ import AutocompleteInput from "../components/AutocompleteInput";
 import BarraProporcao from "../components/BarraProporcao";
 import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.metais;
 
@@ -20,7 +23,7 @@ const OPCOES_ELEMENTOS = ELEMENTOS_INFO.map((el) => ({
   dados: el,
 }));
 
-export default function ModuloMetais({ onAbrirModoBalanca }) {
+function ModuloMetais({ onAbrirModoBalanca }) {
   const [modoEntrada, setModoEntrada] = useState("at");
   const [massaAlvoG, setMassaAlvoG] = useState("20");
   const [perdaPct, setPerdaPct] = useState("0");
@@ -117,12 +120,12 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
     const formulaResumo = resultado.itens.map((i) => i.simbolo).join("-");
     onAbrirModoBalanca({
       titulo: `Liga Metálica (${formulaResumo})`,
-      subtitulo: `Massa nominal: ${resultado.massaNominalG.toFixed(4)} g · Total a pesar: ${resultado.massaTotalPesarG.toFixed(4)} g`,
+      subtitulo: `Massa nominal: ${fmtNum(resultado.massaNominalG, 2)} g · Total a pesar: ${fmtNum(resultado.massaTotalPesarG, 2)} g`,
       itens: resultado.itens.map((item) => ({
         id: item.id,
-        nome: `${item.simbolo} (MM ${item.massaAtomica.toFixed(2)} g/mol)`,
+        nome: `${item.simbolo} (MM ${fmtNum(item.massaAtomica, 2)} g/mol)`,
         massaG: item.massaPesarG,
-        detalhe: `${item.atPct.toFixed(2)}% at. · ${item.wtPct.toFixed(2)}% wt · Pureza ${item.purezaPct}% · Rend. ${item.rendimentoPct}%`,
+        detalhe: `${fmtNum(item.atPct, 1)}% at. · ${fmtNum(item.wtPct, 1)}% wt · Pureza ${fmtNumMax(item.purezaPct, 2)}% · Rend. ${fmtNumMax(item.rendimentoPct, 2)}%`,
       })),
     });
   }
@@ -134,18 +137,30 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
         <section className="bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900">Parâmetros da fusão</h3>
-            <button
-              type="button"
-              onClick={alternarTravaBase}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
-            >
-              {autoCompletarBase ? (
-                <Lock className={`w-3.5 h-3.5 ${tema.travaIcon}`} />
-              ) : (
-                <Unlock className="w-3.5 h-3.5 text-slate-400" />
-              )}
-              {autoCompletarBase ? "Base fecha 100%" : "Frações manuais"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <MenuExemplos
+                itens={LIGAS_PRESET.map((p) => ({
+                  id: p.nome,
+                  titulo: p.nome,
+                  descricao: p.elementos
+                    .map((e) => `${e.simbolo} ${String(e.fracaoPct).replace(".", ",")}%`)
+                    .join(" · "),
+                  onSelect: () => aplicarPreset(p.nome),
+                }))}
+              />
+              <button
+                type="button"
+                onClick={alternarTravaBase}
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
+              >
+                {autoCompletarBase ? (
+                  <Lock className={`w-3.5 h-3.5 ${tema.travaIcon}`} />
+                ) : (
+                  <Unlock className="w-3.5 h-3.5 text-slate-400" />
+                )}
+                {autoCompletarBase ? "Base fecha 100%" : "Frações manuais"}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -153,14 +168,14 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Composição em
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoEntrada("at")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "at"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % at.
@@ -170,8 +185,8 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                   onClick={() => setModoEntrada("wt")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "wt"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % wt.
@@ -211,20 +226,6 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                 ariaLabel="Margem global (%)"
               />
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-            {LIGAS_PRESET.map((p) => (
-              <button
-                key={p.nome}
-                type="button"
-                onClick={() => aplicarPreset(p.nome)}
-                className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-              >
-                {p.nome}
-              </button>
-            ))}
           </div>
         </section>
 
@@ -365,7 +366,7 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                         className={`w-full h-1.5 rounded-lg cursor-pointer ${tema.sliderAccent}`}
                       />
                       <span className="text-[11px] font-mono text-slate-500 shrink-0 tabular-nums">
-                        máx. {maxPermitido}%
+                        máx. {fmtNumMax(maxPermitido, 2)}%
                       </span>
                     </div>
                   )}
@@ -398,7 +399,7 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                 Carga total a pesar
               </span>
               <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                {resultado.massaTotalPesarG.toFixed(4)}
+                {fmtNum(resultado.massaTotalPesarG, 2)}
                 <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
               </div>
 
@@ -406,13 +407,13 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Massa atômica média</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.massaAtomicaMedia.toFixed(3)} g/mol
+                    {fmtNum(resultado.massaAtomicaMedia, 3)} g/mol
                   </span>
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Mols totais</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.molsTotais.toFixed(5)} mol
+                    {fmtNum(resultado.molsTotais, 5)} mol
                   </span>
                 </div>
               </div>
@@ -439,15 +440,15 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
                     <div className="text-sm font-bold text-slate-900 font-mono">
                       {item.simbolo}{" "}
                       <span className="text-xs font-normal text-slate-500">
-                        ({item.massaAtomica.toFixed(2)} g/mol)
+                        ({fmtNum(item.massaAtomica, 2)} g/mol)
                       </span>
                     </div>
                     <div className="text-xs font-mono text-slate-500 mt-0.5">
-                      {item.atPct.toFixed(2)}% at. · {item.wtPct.toFixed(2)}% wt. · Rend. {item.rendimentoPct}%
+                      {fmtNum(item.atPct, 1)}% at. · {fmtNum(item.wtPct, 1)}% wt. · Rend. {fmtNumMax(item.rendimentoPct, 2)}%
                     </div>
                   </div>
                   <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                    {item.massaPesarG.toFixed(4)} g
+                    {fmtNum(item.massaPesarG, 2)} g
                   </div>
                 </div>
               ))}
@@ -466,3 +467,5 @@ export default function ModuloMetais({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloMetais);

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import {
   EXEMPLOS_DRX_PRESET,
@@ -7,8 +7,11 @@ import {
   calcularScherrer,
 } from "../utils/calculoDrx";
 import InputStepper from "../components/InputStepper";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.drx;
 
@@ -46,7 +49,7 @@ function renderNomeFonte(id) {
   return FONTES_RADIACAO_DRX[id]?.nome || id;
 }
 
-export default function ModuloDrx() {
+function ModuloDrx() {
   const init = EXEMPLOS_DRX_PRESET[0];
 
   const [modoModulo, setModoModulo] = useState(init.modoModulo);
@@ -144,12 +147,25 @@ export default function ModuloDrx() {
             <h3 className="text-sm font-bold text-slate-900">
               Modo de análise e fonte de raios X
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
-              n·λ = 2d·sen(θ)
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <MenuExemplos
+                itens={EXEMPLOS_DRX_PRESET.map((ex) => ({
+                  id: ex.nome,
+                  titulo: ex.nome,
+                  descricao:
+                    ex.modoModulo === "scherrer"
+                      ? `Scherrer · 2θ=${ex.doisTheta.replace(".", ",")}° · FWHM=${ex.fwhmObs.replace(".", ",")}°`
+                      : `Bragg · 2θ=${ex.doisTheta.replace(".", ",")}° · d=${ex.espacamentoD.replace(".", ",")} Å`,
+                  onSelect: () => aplicarExemplo(ex.nome),
+                }))}
+              />
+              <span className="text-[11px] font-mono text-slate-400">
+                n·λ = 2d·sen(θ)
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 p-1 rounded-2xl sm:rounded-full bg-slate-100 dark:bg-slate-800/80 gap-1 sm:gap-0">
+          <div className={`grid grid-cols-1 sm:grid-cols-3 p-1 rounded-2xl sm:rounded-full gap-1 sm:gap-0 ${TRILHO_PILL_CLARO}`}>
             {MODOS.map((m) => (
               <button
                 key={m.id}
@@ -157,8 +173,8 @@ export default function ModuloDrx() {
                 onClick={() => setModoModulo(m.id)}
                 className={`py-2 px-2 text-xs font-bold rounded-full transition cursor-pointer ${
                   modoModulo === m.id
-                    ? tema.pillAtiva
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                    ? pillAtivaClaro(tema)
+                    : PILL_INATIVA_CLARO
                 }`}
               >
                 {m.label}
@@ -188,7 +204,7 @@ export default function ModuloDrx() {
                   className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                     fonteRadiacao === f.id
                       ? tema.pillSubmodoAtiva
-                      : `bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 ${tema.chipHover}`
+                      : `bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 ${tema.chipHover}`
                   }`}
                 >
                   {renderNomeFonte(f.id)}
@@ -215,7 +231,7 @@ export default function ModuloDrx() {
                   <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">
                     Unidade de λ
                   </label>
-                  <div className="grid grid-cols-2 p-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                     {[
                       { id: "A", label: "Å" },
                       { id: "nm", label: "nm" },
@@ -226,8 +242,8 @@ export default function ModuloDrx() {
                         onClick={() => setUnidadeLambda(u.id)}
                         className={`py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                           unidadeLambda === u.id
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         {u.label}
@@ -237,20 +253,6 @@ export default function ModuloDrx() {
                 </div>
               </div>
             )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-            {EXEMPLOS_DRX_PRESET.map((ex) => (
-              <button
-                key={ex.nome}
-                type="button"
-                onClick={() => aplicarExemplo(ex.nome)}
-                className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-              >
-                {ex.nome}
-              </button>
-            ))}
           </div>
         </section>
 
@@ -317,7 +319,7 @@ export default function ModuloDrx() {
                 <label className="block text-xs font-semibold text-slate-500 mb-2">
                   Unidade de d<sub className="pr-0.5">hkl</sub>
                 </label>
-                <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {[
                     { id: "A", label: "Å" },
                     { id: "nm", label: "nm" },
@@ -329,8 +331,8 @@ export default function ModuloDrx() {
                       onClick={() => setUnidadeD(u.id)}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         unidadeD === u.id
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {u.label}
@@ -386,7 +388,7 @@ export default function ModuloDrx() {
                 <label className="block text-xs font-semibold text-slate-500 mb-2">
                   Unidade da largura (FWHM)
                 </label>
-                <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {[
                     { id: "graus", label: "Graus (°)" },
                     { id: "rad", label: "Radianos (rad)" },
@@ -397,8 +399,8 @@ export default function ModuloDrx() {
                       onClick={() => setUnidadeFwhm(u.id)}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         unidadeFwhm === u.id
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {u.label}
@@ -446,7 +448,7 @@ export default function ModuloDrx() {
                 <label className="block text-xs font-semibold text-slate-500 mb-2">
                   Modelo de subtração instrumental
                 </label>
-                <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {[
                     { id: "gaussiana", label: "Gaussiana" },
                     { id: "lorentziana", label: "Lorentziana" },
@@ -457,8 +459,8 @@ export default function ModuloDrx() {
                       onClick={() => setModeloCorrecao(mod.id)}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         modeloCorrecao === mod.id
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {mod.label}
@@ -485,7 +487,7 @@ export default function ModuloDrx() {
                       key={kVal}
                       type="button"
                       onClick={() => setFatorFormaK(kVal)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
                     >
                       K = {kVal}
                     </button>
@@ -530,12 +532,12 @@ export default function ModuloDrx() {
                         </span>
                       </span>
                       <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                        {resultadoBragg.espacamentoDA.toFixed(4)}
+                        {fmtNum(resultadoBragg.espacamentoDA, 4)}
                         <span className="text-lg font-semibold text-slate-400 ml-1.5">Å</span>
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                        {resultadoBragg.espacamentoDNm.toFixed(5)} nm ·{" "}
-                        {resultadoBragg.espacamentoDPm.toFixed(2)} pm
+                        {fmtNum(resultadoBragg.espacamentoDNm, 5)} nm ·{" "}
+                        {fmtNum(resultadoBragg.espacamentoDPm, 2)} pm
                       </div>
                     </>
                   ) : (
@@ -547,12 +549,12 @@ export default function ModuloDrx() {
                         <span className="normal-case tracking-normal">(2θ)</span>
                       </span>
                       <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                        {resultadoBragg.doisThetaGraus.toFixed(3)}
+                        {fmtNum(resultadoBragg.doisThetaGraus, 3)}
                         <span className="text-lg font-semibold text-slate-400 ml-1">°</span>
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                        θ = {resultadoBragg.thetaGraus.toFixed(3)}° · d ={" "}
-                        {resultadoBragg.espacamentoDA.toFixed(4)} Å
+                        θ = {fmtNum(resultadoBragg.thetaGraus, 3)}° · d ={" "}
+                        {fmtNum(resultadoBragg.espacamentoDA, 4)} Å
                       </div>
                     </>
                   )}
@@ -563,7 +565,7 @@ export default function ModuloDrx() {
                         Ângulo (θ)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBragg.thetaGraus.toFixed(3)}°
+                        {fmtNum(resultadoBragg.thetaGraus, 3)}°
                       </span>
                     </div>
                     <div>
@@ -571,7 +573,7 @@ export default function ModuloDrx() {
                         Vetor (q)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBragg.vetorEspalhamentoAInv.toFixed(3)} Å⁻¹
+                        {fmtNum(resultadoBragg.vetorEspalhamentoAInv, 3)} Å⁻¹
                       </span>
                     </div>
                     <div>
@@ -579,7 +581,7 @@ export default function ModuloDrx() {
                         Radiação (λ)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBragg.lambdaA.toFixed(4)} Å
+                        {fmtNum(resultadoBragg.lambdaA, 4)} Å
                       </span>
                     </div>
                   </div>
@@ -592,11 +594,11 @@ export default function ModuloDrx() {
                         Vetor de espalhamento (q)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoBragg.vetorEspalhamentoNmInv.toFixed(2)} nm⁻¹
+                        {fmtNum(resultadoBragg.vetorEspalhamentoNmInv, 2)} nm⁻¹
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoBragg.vetorEspalhamentoAInv.toFixed(4)} Å⁻¹
+                      {fmtNum(resultadoBragg.vetorEspalhamentoAInv, 4)} Å⁻¹
                     </div>
                   </div>
 
@@ -616,7 +618,7 @@ export default function ModuloDrx() {
                               {renderNomeFonte(chave)}
                             </span>
                             <span className={`font-mono text-sm font-bold tabular-nums ${tema.valorItem}`}>
-                              {ang !== null ? `${ang.toFixed(2)}°` : "—"}
+                              {ang !== null ? `${fmtNum(ang, 2)}°` : "—"}
                             </span>
                           </div>
                         );
@@ -637,12 +639,12 @@ export default function ModuloDrx() {
                     <span className="normal-case tracking-normal">(D)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoScherrer.tamanhoNm.toFixed(2)}
+                    {fmtNum(resultadoScherrer.tamanhoNm, 2)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">nm</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                    {resultadoScherrer.tamanhoA.toFixed(1)} Å ·{" "}
-                    {resultadoScherrer.tamanhoUm.toFixed(4)} µm
+                    {fmtNum(resultadoScherrer.tamanhoA, 1)} Å ·{" "}
+                    {fmtNum(resultadoScherrer.tamanhoUm, 4)} µm
                   </div>
 
                   <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
@@ -651,7 +653,7 @@ export default function ModuloDrx() {
                         FWHM efet. (β<sub className="pr-0.5">ef</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoScherrer.fwhmEfetivaGraus.toFixed(3)}°
+                        {fmtNum(resultadoScherrer.fwhmEfetivaGraus, 3)}°
                       </span>
                     </div>
                     <div>
@@ -659,7 +661,7 @@ export default function ModuloDrx() {
                         Espaçamento (d<sub className="pr-0.5">hkl</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoScherrer.espacamentoDA.toFixed(4)} Å
+                        {fmtNum(resultadoScherrer.espacamentoDA, 4)} Å
                       </span>
                     </div>
                     <div>
@@ -667,7 +669,7 @@ export default function ModuloDrx() {
                         Fator (K)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoScherrer.fatorFormaK.toFixed(2)}
+                        {fmtNum(resultadoScherrer.fatorFormaK, 2)}
                       </span>
                     </div>
                   </div>
@@ -695,12 +697,12 @@ export default function ModuloDrx() {
                         Largura efetiva (β<sub className="pr-0.5">ef</sub>)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoScherrer.fwhmEfetivaRad.toFixed(5)} rad · correção{" "}
+                        {fmtNum(resultadoScherrer.fwhmEfetivaRad, 5)} rad · correção{" "}
                         {resultadoScherrer.modeloCorrecao}
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoScherrer.fwhmEfetivaGraus.toFixed(4)}°
+                      {fmtNum(resultadoScherrer.fwhmEfetivaGraus, 4)}°
                     </div>
                   </div>
 
@@ -710,12 +712,12 @@ export default function ModuloDrx() {
                         Espaçamento interplanar auxiliar (d<sub className="pr-0.5">hkl</sub>)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoScherrer.espacamentoDNm.toFixed(5)} nm · 2θ ={" "}
-                        {resultadoScherrer.doisThetaGraus.toFixed(2)}°
+                        {fmtNum(resultadoScherrer.espacamentoDNm, 5)} nm · 2θ ={" "}
+                        {fmtNum(resultadoScherrer.doisThetaGraus, 2)}°
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoScherrer.espacamentoDA.toFixed(4)} Å
+                      {fmtNum(resultadoScherrer.espacamentoDA, 4)} Å
                     </div>
                   </div>
                 </div>
@@ -727,3 +729,5 @@ export default function ModuloDrx() {
     </div>
   );
 }
+
+export default memo(ModuloDrx);

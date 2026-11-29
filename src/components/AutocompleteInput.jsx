@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 
 function normalizar(texto) {
   return String(texto || "")
@@ -12,7 +12,7 @@ function normalizar(texto) {
  * Campo de busca com sugestões instantâneas.
  * opcoes: [{ id, titulo, subtitulo, chavePrincipal, busca, dados }]
  */
-export default function AutocompleteInput({
+function AutocompleteInput({
   value,
   onChange,
   onSelect,
@@ -23,29 +23,37 @@ export default function AutocompleteInput({
 }) {
   const [aberto, setAberto] = useState(false);
 
+  const opcoesIndexadas = useMemo(
+    () =>
+      opcoes.map((op) => ({
+        op,
+        principal: normalizar(op.chavePrincipal || op.titulo),
+        busca: normalizar(op.busca || `${op.titulo} ${op.subtitulo || ""}`),
+      })),
+    [opcoes]
+  );
+
   const filtradas = useMemo(() => {
+    if (!aberto) return [];
     const termo = normalizar(value);
     if (!termo) return opcoes.slice(0, maxResultados);
 
     const comScore = [];
-    for (const op of opcoes) {
-      const principal = normalizar(op.chavePrincipal || op.titulo);
-      const busca = normalizar(op.busca || `${op.titulo} ${op.subtitulo || ""}`);
-
-      if (principal === termo) {
-        comScore.push({ op, score: 0 });
-      } else if (principal.startsWith(termo)) {
-        comScore.push({ op, score: 1 });
-      } else if (busca.startsWith(termo)) {
-        comScore.push({ op, score: 2 });
-      } else if (busca.includes(termo)) {
-        comScore.push({ op, score: 3 });
+    for (const item of opcoesIndexadas) {
+      if (item.principal === termo) {
+        comScore.push({ op: item.op, score: 0 });
+      } else if (item.principal.startsWith(termo)) {
+        comScore.push({ op: item.op, score: 1 });
+      } else if (item.busca.startsWith(termo)) {
+        comScore.push({ op: item.op, score: 2 });
+      } else if (item.busca.includes(termo)) {
+        comScore.push({ op: item.op, score: 3 });
       }
     }
 
     comScore.sort((a, b) => a.score - b.score);
     return comScore.slice(0, maxResultados).map((item) => item.op);
-  }, [value, opcoes, maxResultados]);
+  }, [aberto, value, opcoes, opcoesIndexadas, maxResultados]);
 
   return (
     <div className="relative">
@@ -91,3 +99,5 @@ export default function AutocompleteInput({
     </div>
   );
 }
+
+export default memo(AutocompleteInput);

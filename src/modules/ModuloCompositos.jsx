@@ -1,18 +1,28 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Plus, Trash2, Scale, Lock, Unlock, AlertTriangle } from "lucide-react";
 import reagentesData from "../data/reagentes.json";
 import { calcularComposito } from "../utils/calculoCompositos";
 import { carregarReagentesCustom } from "../utils/storage";
 import AutocompleteInput from "../components/AutocompleteInput";
-import BarraProporcao from "../components/BarraProporcao";
 import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.compositos;
 
-export default function ModuloCompositos({ onAbrirModoBalanca }) {
+const CORES_PROPORCAO = [
+  "bg-indigo-500",
+  "bg-sky-500",
+  "bg-emerald-500",
+  "bg-amber-500",
+  "bg-rose-500",
+  "bg-violet-500",
+];
+
+function ModuloCompositos({ onAbrirModoBalanca }) {
   const [modoEntrada, setModoEntrada] = useState("vol");
   const [alvoTipo, setAlvoTipo] = useState("volume");
   const [alvoValor, setAlvoValor] = useState("50");
@@ -115,7 +125,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     autoCompletarMatriz && !temFracaoNegativa && somaSecundarios > 100.05;
 
   const mensagemExcessoSecundarios = secundariosExcedem100
-    ? `A soma dos componentes secundários (reforços/aditivos) está em ${somaSecundarios.toFixed(2)}%, excedendo 100% em ${(somaSecundarios - 100).toFixed(2)}%. Com a trava de matriz ativa, a matriz foi reduzida a 0% — reduza os reforços/aditivos para até 100%.`
+    ? `A soma dos componentes secundários (reforços/aditivos) está em ${fmtNum(somaSecundarios, 1)}%, excedendo 100% em ${fmtNum(somaSecundarios - 100, 1)}%. Com a trava de matriz ativa, a matriz foi reduzida a 0% — reduza os reforços/aditivos para até 100%.`
     : "";
 
   const resultado = useMemo(
@@ -139,12 +149,12 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     if (!resultado.valido) return;
     onAbrirModoBalanca({
       titulo: "Compósitos e Blendas",
-      subtitulo: `Densidade teórica: ${resultado.densidadeTeorica.toFixed(4)} g/cm³ · Total: ${resultado.massaTotalG.toFixed(4)} g`,
+      subtitulo: `Densidade teórica: ${fmtNum(resultado.densidadeTeorica, 3)} g/cm³ · Total: ${fmtNum(resultado.massaTotalG, 2)} g`,
       itens: resultado.itens.map((item) => ({
         id: item.id,
         nome: item.nome,
         massaG: item.massaG,
-        detalhe: `${item.wtPct.toFixed(2)}% wt · ${item.volPct.toFixed(2)}% vol (${item.volumeCm3.toFixed(2)} cm³)`,
+        detalhe: `${fmtNum(item.wtPct, 1)}% wt · ${fmtNum(item.volPct, 1)}% vol (${fmtNum(item.volumeCm3, 2)} cm³)`,
       })),
     });
   }
@@ -159,7 +169,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
             <button
               type="button"
               onClick={alternarTravaMatriz}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer"
             >
               {autoCompletarMatriz ? (
                 <Lock className={`w-3.5 h-3.5 ${tema.travaIcon}`} />
@@ -173,16 +183,16 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2">
-                Fração informada em
+                Base da composição
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoEntrada("vol")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "vol"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % vol
@@ -192,8 +202,8 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                   onClick={() => setModoEntrada("wt")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoEntrada === "wt"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   % wt
@@ -203,7 +213,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
 
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2">
-                Meta final
+                {alvoTipo === "volume" ? "Volume final desejado" : "Massa final desejada"}
               </label>
               <div className="flex gap-2">
                 <input
@@ -233,14 +243,14 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
 
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2">
-                Margem de perda (%)
+                Perda estimada (%)
               </label>
               <InputStepper
                 value={perdaPct}
                 onChange={setPerdaPct}
                 step={1}
                 min={0}
-                ariaLabel="Margem de perda (%)"
+                ariaLabel="Perda estimada (%)"
               />
             </div>
           </div>
@@ -254,7 +264,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
               onClick={adicionarComponente}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${tema.botaoSecundario}`}
             >
-              <Plus className="w-3.5 h-3.5" /> Adicionar
+              <Plus className="w-3.5 h-3.5" /> Adicionar componente
             </button>
           </div>
 
@@ -374,7 +384,7 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
                         className={`w-full h-1.5 rounded-lg cursor-pointer ${tema.sliderAccent}`}
                       />
                       <span className="text-[11px] font-mono text-slate-500 shrink-0 tabular-nums">
-                        máx. {maxPermitido}%
+                        máx. {fmtNumMax(maxPermitido, 2)}%
                       </span>
                     </div>
                   )}
@@ -394,69 +404,105 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
               : resultado.erro}
           </div>
         ) : (
-          <aside className="bg-white p-6 space-y-6">
+          <aside className="bg-white p-6 space-y-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Resultado
               </span>
-              <span className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
-                ASTM D2734
+              <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
+                Balanço de massa e volume
               </span>
             </div>
 
+            {/* Nível 1 & Nível 2: Destaque principal e métricas secundárias */}
             <div className={`p-5 rounded-2xl ${tema.visorContainer}`}>
-              <span className={`text-[11px] font-mono font-bold uppercase tracking-wider ${tema.visorLabel}`}>
+              <span className={`text-xs font-semibold uppercase tracking-wider ${tema.visorLabel}`}>
                 Massa total a preparar
               </span>
-              <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                {resultado.massaTotalG.toFixed(4)}
-                <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
+              <div className="text-4xl font-mono font-bold tracking-tight text-slate-900 mt-1.5 tabular-nums">
+                {fmtNum(resultado.massaTotalG, 2)}
+                <span className="text-lg font-mono font-semibold text-slate-400 ml-1.5">g</span>
               </div>
 
               <div className={`grid grid-cols-2 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Densidade teórica</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.densidadeTeorica.toFixed(4)} g/cm³
+                    {fmtNum(resultado.densidadeTeorica, 3)} g/cm³
                   </span>
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Volume total</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.volumeTotalCm3.toFixed(2)} cm³
+                    {fmtNum(resultado.volumeTotalCm3, 2)} cm³
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <BarraProporcao
-                titulo="Distribuição em volume (% vol)"
-                segmentos={resultado.itens.map((i) => ({ id: i.id, nome: i.nome, pct: i.volPct }))}
-              />
-              <BarraProporcao
-                titulo="Distribuição em massa (% wt)"
-                segmentos={resultado.itens.map((i) => ({ id: i.id, nome: i.nome, pct: i.wtPct }))}
-              />
-            </div>
-
-            <div className="space-y-2 pt-2">
-              {resultado.itens.map((item) => (
+            {/* Barra de proporção discreta (% massa) */}
+            <div className="h-2 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800/80 p-0.5 gap-0.5">
+              {resultado.itens.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-slate-900 truncate">{item.nome}</div>
-                    <div className="text-xs font-mono text-slate-500 mt-0.5">
-                      {item.wtPct.toFixed(2)}% wt · {item.volPct.toFixed(2)}% vol · {item.volumeCm3.toFixed(2)} cm³
-                    </div>
-                  </div>
-                  <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                    {item.massaG.toFixed(4)} g
-                  </div>
-                </div>
+                  style={{ width: `${Math.max(0, Math.min(100, item.wtPct))}%` }}
+                  title={`${item.nome}: ${fmtNum(item.wtPct, 1)}%`}
+                  className={`${CORES_PROPORCAO[idx % CORES_PROPORCAO.length]} h-full rounded-full transition-all duration-300`}
+                />
               ))}
+            </div>
+
+            {/* Nível 3: Tabela técnica compacta */}
+            <div className="rounded-2xl border border-slate-200 overflow-hidden">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] border-b border-slate-200 text-[11px] text-slate-500">
+                    <th className="py-2.5 pl-2.5 pr-1.5 text-left font-semibold">Componente</th>
+                    <th className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap w-[1%]">Volume</th>
+                    <th className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap w-[1%]">Massa</th>
+                    <th className="py-2.5 pl-1.5 pr-2.5 text-right font-semibold whitespace-nowrap w-[1%]">% massa</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {resultado.itens.map((item, idx) => (
+                    <tr key={item.id}>
+                      <td className="py-2.5 pl-2.5 pr-1.5">
+                        <div className="flex items-start gap-1.5 min-w-0">
+                          <span
+                            className={`w-2 h-2 mt-1 rounded-full shrink-0 ${CORES_PROPORCAO[idx % CORES_PROPORCAO.length]}`}
+                          />
+                          <span className="font-medium text-slate-900 whitespace-normal break-words leading-snug">
+                            {item.nome}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-1.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                        {fmtNum(item.volumeCm3, 2)} cm³
+                      </td>
+                      <td className={`py-2.5 px-1.5 text-right font-mono font-bold whitespace-nowrap tabular-nums ${tema.valorItem}`}>
+                        {fmtNum(item.massaG, 2)} g
+                      </td>
+                      <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                        {fmtNum(item.wtPct, 1)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[var(--bg-subtle)] border-t border-slate-200">
+                    <td className="py-2.5 pl-2.5 pr-1.5 font-bold text-slate-900">Total</td>
+                    <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                      {fmtNum(resultado.volumeTotalCm3, 2)} cm³
+                    </td>
+                    <td className="py-2.5 px-1.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                      {fmtNum(resultado.massaTotalG, 2)} g
+                    </td>
+                    <td className="py-2.5 pl-1.5 pr-2.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                      {fmtNum(100, 1)}%
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
 
             <button
@@ -472,3 +518,5 @@ export default function ModuloCompositos({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloCompositos);

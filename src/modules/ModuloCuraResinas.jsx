@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AlertTriangle, RefreshCw, Scale } from "lucide-react";
 import sistemasResinasData from "../data/sistemasResinas.json";
 import reagentesData from "../data/reagentes.json";
@@ -13,15 +13,22 @@ import AutocompleteInput from "../components/AutocompleteInput";
 import BarraProporcao from "../components/BarraProporcao";
 import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.cura_resinas;
 const SISTEMAS = sistemasResinasData?.sistemas || [];
+const SISTEMA_INICIAL = SISTEMAS[0];
+const RAZAO_INICIAL = parseRazaoMassica(
+  SISTEMA_INICIAL?.razao_massica_a_b || "100 : 13.0"
+);
 
-export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
-  const sistemaInicial = SISTEMAS[0];
-  const razaoInicial = parseRazaoMassica(sistemaInicial?.razao_massica_a_b || "100 : 13.0");
+function ModuloCuraResinas({ onAbrirModoBalanca }) {
+  const sistemaInicial = SISTEMA_INICIAL;
+  const razaoInicial = RAZAO_INICIAL;
 
   const [submodo, setSubmodo] = useState("razao"); // "razao" | "fibra"
   const [sistemaId, setSistemaId] = useState(sistemaInicial?.id || "");
@@ -240,22 +247,22 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
       if (!resultadoCura.valido) return;
       onAbrirModoBalanca({
         titulo: sistemaAtual?.nome || "Cura de Resina Bicomponente",
-        subtitulo: `Razão: 100 : ${resultadoCura.phr.toFixed(2)} phr · Total: ${resultadoCura.massaTotalG.toFixed(4)} g`,
+        subtitulo: `Razão: 100 : ${fmtNum(resultadoCura.phr, 2)} phr · Total: ${fmtNum(resultadoCura.massaTotalG, 2)} g`,
         itens: [
           {
             id: "parte-a",
             nome: nomeParteA,
             massaG: resultadoCura.massaAG,
-            detalhe: `${resultadoCura.wtPctA.toFixed(2)}% wt${
-              resultadoCura.volumeAMl !== null ? ` · ${resultadoCura.volumeAMl.toFixed(2)} mL` : ""
+            detalhe: `${fmtNum(resultadoCura.wtPctA, 1)}% wt${
+              resultadoCura.volumeAMl !== null ? ` · ${fmtNum(resultadoCura.volumeAMl, 2)} mL` : ""
             }`,
           },
           {
             id: "parte-b",
             nome: nomeParteB,
             massaG: resultadoCura.massaBG,
-            detalhe: `${resultadoCura.wtPctB.toFixed(2)}% wt · ${resultadoCura.phr.toFixed(2)} phr${
-              resultadoCura.volumeBMl !== null ? ` · ${resultadoCura.volumeBMl.toFixed(2)} mL` : ""
+            detalhe: `${fmtNum(resultadoCura.wtPctB, 1)}% wt · ${fmtNum(resultadoCura.phr, 2)} phr${
+              resultadoCura.volumeBMl !== null ? ` · ${fmtNum(resultadoCura.volumeBMl, 2)} mL` : ""
             }`,
           },
         ],
@@ -269,7 +276,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
         id: "fibra-carga",
         nome: nomeFibra || "Fibra / Carga",
         massaG: resultadoFibra.massaFibraG,
-        detalhe: `${resultadoFibra.wtFibraPct.toFixed(2)}% wt · ${resultadoFibra.volFibraPct.toFixed(2)}% vol (${resultadoFibra.volumeFibraCm3.toFixed(2)} cm³)`,
+        detalhe: `${fmtNum(resultadoFibra.wtFibraPct, 1)}% wt · ${fmtNum(resultadoFibra.volFibraPct, 1)}% vol (${fmtNum(resultadoFibra.volumeFibraCm3, 2)} cm³)`,
       },
     ];
 
@@ -279,9 +286,9 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
           id: "matriz-parte-a",
           nome: `${nomeParteA} (Matriz)`,
           massaG: resultadoFibra.massaParteAG,
-          detalhe: `${resultadoFibra.wtMatrizPct.toFixed(2)}% matriz total${
+          detalhe: `${fmtNum(resultadoFibra.wtMatrizPct, 1)}% matriz total${
             resultadoFibra.volumeParteAMl !== null
-              ? ` · ${resultadoFibra.volumeParteAMl.toFixed(2)} mL`
+              ? ` · ${fmtNum(resultadoFibra.volumeParteAMl, 2)} mL`
               : ""
           }`,
         },
@@ -289,9 +296,9 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
           id: "matriz-parte-b",
           nome: `${nomeParteB} (Matriz)`,
           massaG: resultadoFibra.massaParteBG,
-          detalhe: `${resultadoFibra.phrEndurecedor.toFixed(2)} phr sobre Parte A${
+          detalhe: `${fmtNum(resultadoFibra.phrEndurecedor, 2)} phr sobre Parte A${
             resultadoFibra.volumeParteBMl !== null
-              ? ` · ${resultadoFibra.volumeParteBMl.toFixed(2)} mL`
+              ? ` · ${fmtNum(resultadoFibra.volumeParteBMl, 2)} mL`
               : ""
           }`,
         }
@@ -301,13 +308,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
         id: "matriz-total",
         nome: sistemaAtual?.nome || "Matriz polimérica",
         massaG: resultadoFibra.massaMatrizG,
-        detalhe: `${resultadoFibra.wtMatrizPct.toFixed(2)}% wt · ${resultadoFibra.volMatrizPct.toFixed(2)}% vol (${resultadoFibra.volumeMatrizCm3.toFixed(2)} cm³)`,
+        detalhe: `${fmtNum(resultadoFibra.wtMatrizPct, 1)}% wt · ${fmtNum(resultadoFibra.volMatrizPct, 1)}% vol (${fmtNum(resultadoFibra.volumeMatrizCm3, 2)} cm³)`,
       });
     }
 
     onAbrirModoBalanca({
       titulo: `Compósito (${nomeFibra || "Reforço"} + Matriz)`,
-      subtitulo: `ρ compósito: ${resultadoFibra.densidadeCompositaGCm3.toFixed(4)} g/cm³ · Total: ${resultadoFibra.massaTotalG.toFixed(4)} g`,
+      subtitulo: `ρ compósito: ${fmtNum(resultadoFibra.densidadeCompositaGCm3, 3)} g/cm³ · Total: ${fmtNum(resultadoFibra.massaTotalG, 2)} g`,
       itens,
     });
   }
@@ -329,14 +336,14 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+          <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
             <button
               type="button"
               onClick={() => setSubmodo("razao")}
               className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                 submodo === "razao"
-                  ? tema.pillAtiva
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                  ? pillAtivaClaro(tema)
+                  : PILL_INATIVA_CLARO
               }`}
             >
               Razão Massa ↔ Volume
@@ -349,8 +356,8 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
               }}
               className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                 submodo === "fibra"
-                  ? tema.pillAtiva
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                  ? pillAtivaClaro(tema)
+                  : PILL_INATIVA_CLARO
               }`}
             >
               Fibra / Carga + Resina
@@ -445,7 +452,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
               <h3 className="text-sm font-bold text-slate-900">
                 Proporção bicomponente e densidades
               </h3>
-              <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 {[
                   { id: "massa", label: "Massa (m/m)" },
                   { id: "volume", label: "Volume (v/v)" },
@@ -457,8 +464,8 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                     onClick={() => setModoRazao(m.id)}
                     className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                       modoRazao === m.id
-                        ? tema.pillAtiva
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
                     }`}
                   >
                     {m.label}
@@ -590,29 +597,43 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
               <h3 className="text-sm font-bold text-slate-900">
                 Reforço / carga e matriz polimérica
               </h3>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
-                <button
-                  type="button"
-                  onClick={() => setModoFracaoFibra("vol")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
-                    modoFracaoFibra === "vol"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
-                  }`}
-                >
-                  % vol (v<sub className="pr-0.5">f</sub>)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModoFracaoFibra("wt")}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
-                    modoFracaoFibra === "wt"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
-                  }`}
-                >
-                  % wt (w<sub className="pr-0.5">f</sub>)
-                </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <MenuExemplos
+                  label="Reforços"
+                  itens={EXEMPLOS_FIBRAS_PRESET.map((f) => ({
+                    id: f.nome,
+                    titulo: f.nome,
+                    badge: `${fmtNum(f.densidadeGCm3, 2)} g/cm³`,
+                    onSelect: () => {
+                      setNomeFibra(f.nome);
+                      setDensidadeFibra(String(f.densidadeGCm3));
+                    },
+                  }))}
+                />
+                <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
+                  <button
+                    type="button"
+                    onClick={() => setModoFracaoFibra("vol")}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
+                      modoFracaoFibra === "vol"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
+                    }`}
+                  >
+                    % vol (v<sub className="pr-0.5">f</sub>)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModoFracaoFibra("wt")}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
+                      modoFracaoFibra === "wt"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
+                    }`}
+                  >
+                    % wt (w<sub className="pr-0.5">f</sub>)
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -647,23 +668,6 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                   className="w-full px-3.5 py-2.5 text-sm font-mono font-semibold"
                 />
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-slate-400 mr-1">Reforços:</span>
-              {EXEMPLOS_FIBRAS_PRESET.map((f) => (
-                <button
-                  key={f.nome}
-                  type="button"
-                  onClick={() => {
-                    setNomeFibra(f.nome);
-                    setDensidadeFibra(String(f.densidadeGCm3));
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {f.nome} ({f.densidadeGCm3.toFixed(2)})
-                </button>
-              ))}
             </div>
 
             <div className="p-4 bg-slate-50 space-y-3">
@@ -744,7 +748,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                     Decompor matriz em Parte A + B{" "}
                     {resultadoCura.valido && (
                       <span className="font-mono text-slate-500">
-                        ({resultadoCura.phr.toFixed(1)} phr)
+                        ({fmtNum(resultadoCura.phr, 1)} phr)
                       </span>
                     )}
                   </span>
@@ -784,12 +788,12 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                     <span className="normal-case tracking-normal">(m<sub className="pr-0.5">A</sub> + m<sub className="pr-0.5">B</sub>)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoCura.massaTotalG.toFixed(3)}
+                    {fmtNum(resultadoCura.massaTotalG, 2)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
                     {resultadoCura.volumeTotalMl !== null
-                      ? `Volume total: ${resultadoCura.volumeTotalMl.toFixed(2)} mL · ρ mistura: ${resultadoCura.densidadeMisturaLiquidaGCm3.toFixed(4)} g/cm³`
+                      ? `Volume total: ${fmtNum(resultadoCura.volumeTotalMl, 2)} mL · ρ mistura: ${fmtNum(resultadoCura.densidadeMisturaLiquidaGCm3, 3)} g/cm³`
                       : "Pesagem gravimétrica (volumes por densidade indisponíveis)"}
                   </div>
 
@@ -799,7 +803,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                         Dosagem (phr)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoCura.phr.toFixed(2)}
+                        {fmtNum(resultadoCura.phr, 2)}
                       </span>
                     </div>
                     <div>
@@ -807,7 +811,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                         Parte A (m<sub className="pr-0.5">A</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoCura.massaAG.toFixed(3)} g
+                        {fmtNum(resultadoCura.massaAG, 2)} g
                       </span>
                     </div>
                     <div>
@@ -815,7 +819,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                         Parte B (m<sub className="pr-0.5">B</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoCura.massaBG.toFixed(3)} g
+                        {fmtNum(resultadoCura.massaBG, 2)} g
                       </span>
                     </div>
                   </div>
@@ -862,13 +866,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                         {nomeParteA}
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoCura.wtPctA.toFixed(2)}% wt
+                        {fmtNum(resultadoCura.wtPctA, 1)}% wt
                         {resultadoCura.volumeAMl !== null &&
-                          ` · ${resultadoCura.volPctA.toFixed(2)}% vol · ${resultadoCura.volumeAMl.toFixed(2)} mL`}
+                          ` · ${fmtNum(resultadoCura.volPctA, 1)}% vol · ${fmtNum(resultadoCura.volumeAMl, 2)} mL`}
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoCura.massaAG.toFixed(3)} g
+                      {fmtNum(resultadoCura.massaAG, 2)} g
                     </div>
                   </div>
 
@@ -878,13 +882,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                         {nomeParteB}
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoCura.wtPctB.toFixed(2)}% wt · {resultadoCura.phr.toFixed(2)} phr
+                        {fmtNum(resultadoCura.wtPctB, 1)}% wt · {fmtNum(resultadoCura.phr, 2)} phr
                         {resultadoCura.volumeBMl !== null &&
-                          ` · ${resultadoCura.volPctB.toFixed(2)}% vol · ${resultadoCura.volumeBMl.toFixed(2)} mL`}
+                          ` · ${fmtNum(resultadoCura.volPctB, 1)}% vol · ${fmtNum(resultadoCura.volumeBMl, 2)} mL`}
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoCura.massaBG.toFixed(3)} g
+                      {fmtNum(resultadoCura.massaBG, 2)} g
                     </div>
                   </div>
 
@@ -895,14 +899,14 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
                         {resultadoCura.volumesDisponiveis
-                          ? `100 : ${resultadoCura.razaoVolBPor100A.toFixed(2)} v/v (${resultadoCura.razaoVolAPor1B.toFixed(2)} : 1)`
+                          ? `100 : ${fmtNum(resultadoCura.razaoVolBPor100A, 2)} v/v (${fmtNum(resultadoCura.razaoVolAPor1B, 2)} : 1)`
                           : resultadoCura.razaoVolumetricaDireta
                             ? `Razão vol. direta (TDS): ${resultadoCura.razaoVolumetricaDireta}`
                             : "Razão volumétrica indisponível"}
                       </div>
                     </div>
                     <div className={`font-mono text-sm font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      100 : {resultadoCura.phr.toFixed(2)} m/m
+                      100 : {fmtNum(resultadoCura.phr, 2)} m/m
                     </div>
                   </div>
                 </div>
@@ -920,12 +924,12 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                       </span>
                     </span>
                     <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                      {resultadoFibra.densidadeCompositaGCm3.toFixed(4)}
+                      {fmtNum(resultadoFibra.densidadeCompositaGCm3, 3)}
                       <span className="text-lg font-semibold text-slate-400 ml-1.5">g/cm³</span>
                     </div>
                     <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                      Massa total: {resultadoFibra.massaTotalG.toFixed(3)} g · Volume:{" "}
-                      {resultadoFibra.volumeTotalCm3.toFixed(2)} cm³
+                      Massa total: {fmtNum(resultadoFibra.massaTotalG, 2)} g · Volume:{" "}
+                      {fmtNum(resultadoFibra.volumeTotalCm3, 2)} cm³
                     </div>
 
                     <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
@@ -934,7 +938,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                           Reforço (w<sub className="pr-0.5">f</sub>)
                         </span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resultadoFibra.wtFibraPct.toFixed(2)}%
+                          {fmtNum(resultadoFibra.wtFibraPct, 1)}%
                         </span>
                       </div>
                       <div>
@@ -942,7 +946,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                           Reforço (v<sub className="pr-0.5">f</sub>)
                         </span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resultadoFibra.volFibraPct.toFixed(2)}%
+                          {fmtNum(resultadoFibra.volFibraPct, 1)}%
                         </span>
                       </div>
                       <div>
@@ -950,7 +954,7 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                           Matriz total
                         </span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resultadoFibra.massaMatrizG.toFixed(2)} g
+                          {fmtNum(resultadoFibra.massaMatrizG, 2)} g
                         </span>
                       </div>
                     </div>
@@ -1003,13 +1007,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                           {nomeFibra || "Fibra / Carga"}
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                          {resultadoFibra.wtFibraPct.toFixed(2)}% wt ·{" "}
-                          {resultadoFibra.volFibraPct.toFixed(2)}% vol ·{" "}
-                          {resultadoFibra.volumeFibraCm3.toFixed(2)} cm³
+                          {fmtNum(resultadoFibra.wtFibraPct, 1)}% wt ·{" "}
+                          {fmtNum(resultadoFibra.volFibraPct, 1)}% vol ·{" "}
+                          {fmtNum(resultadoFibra.volumeFibraCm3, 2)} cm³
                         </div>
                       </div>
                       <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                        {resultadoFibra.massaFibraG.toFixed(3)} g
+                        {fmtNum(resultadoFibra.massaFibraG, 2)} g
                       </div>
                     </div>
 
@@ -1019,13 +1023,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                           Matriz polimérica total
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                          {resultadoFibra.wtMatrizPct.toFixed(2)}% wt ·{" "}
-                          {resultadoFibra.volMatrizPct.toFixed(2)}% vol ·{" "}
-                          {resultadoFibra.volumeMatrizCm3.toFixed(2)} cm³
+                          {fmtNum(resultadoFibra.wtMatrizPct, 1)}% wt ·{" "}
+                          {fmtNum(resultadoFibra.volMatrizPct, 1)}% vol ·{" "}
+                          {fmtNum(resultadoFibra.volumeMatrizCm3, 2)} cm³
                         </div>
                       </div>
                       <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                        {resultadoFibra.massaMatrizG.toFixed(3)} g
+                        {fmtNum(resultadoFibra.massaMatrizG, 2)} g
                       </div>
                     </div>
 
@@ -1038,12 +1042,12 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                             </div>
                             <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
                               {resultadoFibra.volumeParteAMl !== null
-                                ? `${resultadoFibra.volumeParteAMl.toFixed(2)} mL`
+                                ? `${fmtNum(resultadoFibra.volumeParteAMl, 2)} mL`
                                 : "Volume indisponível"}
                             </div>
                           </div>
                           <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                            {resultadoFibra.massaParteAG.toFixed(3)} g
+                            {fmtNum(resultadoFibra.massaParteAG, 2)} g
                           </div>
                         </div>
 
@@ -1053,13 +1057,13 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
                               ↳ {nomeParteB}
                             </div>
                             <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                              {resultadoFibra.phrEndurecedor.toFixed(2)} phr
+                              {fmtNum(resultadoFibra.phrEndurecedor, 2)} phr
                               {resultadoFibra.volumeParteBMl !== null &&
-                                ` · ${resultadoFibra.volumeParteBMl.toFixed(2)} mL`}
+                                ` · ${fmtNum(resultadoFibra.volumeParteBMl, 2)} mL`}
                             </div>
                           </div>
                           <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                            {resultadoFibra.massaParteBG.toFixed(3)} g
+                            {fmtNum(resultadoFibra.massaParteBG, 2)} g
                           </div>
                         </div>
                       </>
@@ -1084,3 +1088,5 @@ export default function ModuloCuraResinas({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloCuraResinas);

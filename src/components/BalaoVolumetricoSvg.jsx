@@ -5,6 +5,8 @@ import { ShieldAlert } from "lucide-react";
  * Esquema SVG leve de balão volumétrico mostrando proporcionalmente
  * o volume de soluto/alíquota vs. solvente até a marca do menisco.
  */
+import { fmtNum } from "./formatacaoUI";
+
 export default function BalaoVolumetricoSvg({
   volumeSoluto = 0,
   volumeTotal = 0,
@@ -31,9 +33,9 @@ export default function BalaoVolumetricoSvg({
   const hSolvente = (pctSolventeVisual / 100) * alturaTotal;
 
   function formatarVol(v) {
-    if (v >= 10) return v.toFixed(1);
-    if (v >= 1) return v.toFixed(2);
-    return v.toFixed(3);
+    if (v >= 10) return fmtNum(v, 1);
+    if (v >= 1) return fmtNum(v, 2);
+    return fmtNum(v, 3);
   }
 
   return (
@@ -43,7 +45,7 @@ export default function BalaoVolumetricoSvg({
           Esquema no balão volumétrico
         </span>
         <span className="text-[11px] font-mono font-semibold text-cyan-700 dark:text-cyan-300">
-          {pctSolutoReal.toFixed(2)}% v/v
+          {fmtNum(pctSolutoReal, 2)}% v/v
         </span>
       </div>
 

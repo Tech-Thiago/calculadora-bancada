@@ -29,7 +29,7 @@ export default function InputStepper({
         onClick={() => ajustar(-step)}
         disabled={desabilitarMenos}
         aria-label={`Diminuir ${ariaLabel}`}
-        className="min-w-[40px] px-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2330] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 font-mono text-base font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer select-none"
+        className="min-w-[40px] px-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2330] border border-slate-300/80 dark:border-white/10 text-slate-700 dark:text-slate-200 font-mono text-base font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer select-none"
       >
         −
       </button>
@@ -48,7 +48,7 @@ export default function InputStepper({
         onClick={() => ajustar(step)}
         disabled={desabilitarMais}
         aria-label={`Aumentar ${ariaLabel}`}
-        className="min-w-[40px] px-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2330] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 font-mono text-base font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer select-none"
+        className="min-w-[40px] px-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2330] border border-slate-300/80 dark:border-white/10 text-slate-700 dark:text-slate-200 font-mono text-base font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer select-none"
       >
         +
       </button>

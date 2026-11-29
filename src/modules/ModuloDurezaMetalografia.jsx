@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import {
   EXEMPLOS_BRINELL_PRESET,
@@ -11,6 +11,9 @@ import {
 } from "../utils/calculoDurezaMetalografia";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax, fmtExp } from "../components/formatacaoUI";
+import MenuExemplos from "../components/MenuExemplos";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.dureza;
 
@@ -31,7 +34,7 @@ const CHIPS_E140 = [
 
 const CHIPS_ESFERA_BRINELL = ["2.5", "5", "10"];
 
-export default function ModuloDurezaMetalografia() {
+function ModuloDurezaMetalografia() {
   const [submodo, setSubmodo] = useState("vickers");
 
   // Vickers
@@ -176,7 +179,7 @@ export default function ModuloDurezaMetalografia() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 p-1 rounded-2xl sm:rounded-full bg-slate-100 dark:bg-slate-800/80 gap-1 sm:gap-0">
+          <div className={`grid grid-cols-2 sm:grid-cols-4 p-1 rounded-2xl sm:rounded-full gap-1 sm:gap-0 ${TRILHO_PILL_CLARO}`}>
             {SUBMODOS.map((item) => (
               <button
                 key={item.id}
@@ -184,8 +187,8 @@ export default function ModuloDurezaMetalografia() {
                 onClick={() => setSubmodo(item.id)}
                 className={`py-2 px-2 text-xs font-bold rounded-full transition cursor-pointer ${
                   submodo === item.id
-                    ? tema.pillAtiva
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                    ? pillAtivaClaro(tema)
+                    : PILL_INATIVA_CLARO
                 }`}
               >
                 {item.label}
@@ -200,9 +203,19 @@ export default function ModuloDurezaMetalografia() {
               <h3 className="text-sm font-bold text-slate-900">
                 Dureza Vickers (ASTM E92 / E384)
               </h3>
-              <span className="text-[11px] font-mono text-slate-400">
-                136° pirâmide diamante
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <MenuExemplos
+                  itens={EXEMPLOS_VICKERS_PRESET.map((ex) => ({
+                    id: ex.nome,
+                    titulo: ex.nome,
+                    descricao: `${String(ex.carga).replace(".", ",")} ${ex.unidadeCarga} · d₁=${String(ex.d1).replace(".", ",")} / d₂=${String(ex.d2).replace(".", ",")} ${ex.unidadeDiagonal === "um" ? "µm" : "mm"}`,
+                    onSelect: () => aplicarExemploVickers(ex.nome),
+                  }))}
+                />
+                <span className="text-[11px] font-mono text-slate-400">
+                  136° pirâmide diamante
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -211,7 +224,7 @@ export default function ModuloDurezaMetalografia() {
                   <label className="text-xs font-semibold text-slate-500">
                     Carga aplicada ({unidadeCargaVickers})
                   </label>
-                  <div className="grid grid-cols-3 p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-3 p-0.5 rounded-full ${TRILHO_PILL_CLARO}`}>
                     {["kgf", "gf", "N"].map((u) => (
                       <button
                         key={u}
@@ -219,8 +232,8 @@ export default function ModuloDurezaMetalografia() {
                         onClick={() => setUnidadeCargaVickers(u)}
                         className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                           unidadeCargaVickers === u
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         {u}
@@ -242,7 +255,7 @@ export default function ModuloDurezaMetalografia() {
                 <label className="block text-xs font-semibold text-slate-500 mb-2">
                   Unidade das diagonais
                 </label>
-                <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {[
                     { id: "um", label: "µm" },
                     { id: "mm", label: "mm" },
@@ -253,8 +266,8 @@ export default function ModuloDurezaMetalografia() {
                       onClick={() => setUnidadeDiagVickers(u.id)}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         unidadeDiagVickers === u.id
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {u.label}
@@ -295,20 +308,6 @@ export default function ModuloDurezaMetalografia() {
                 />
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-              {EXEMPLOS_VICKERS_PRESET.map((ex) => (
-                <button
-                  key={ex.nome}
-                  type="button"
-                  onClick={() => aplicarExemploVickers(ex.nome)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {ex.nome}
-                </button>
-              ))}
-            </div>
           </section>
         )}
 
@@ -318,9 +317,19 @@ export default function ModuloDurezaMetalografia() {
               <h3 className="text-sm font-bold text-slate-900">
                 Dureza Brinell (ASTM E10)
               </h3>
-              <span className="text-[11px] font-mono text-slate-400">
-                0,24 ≤ d/D ≤ 0,60
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <MenuExemplos
+                  itens={EXEMPLOS_BRINELL_PRESET.map((ex) => ({
+                    id: ex.nome,
+                    titulo: ex.nome,
+                    descricao: `D=${String(ex.diametroEsfera).replace(".", ",")} mm · d=${String(ex.diametroImpressao).replace(".", ",")} mm · ${String(ex.carga).replace(".", ",")} ${ex.unidadeCarga}`,
+                    onSelect: () => aplicarExemploBrinell(ex.nome),
+                  }))}
+                />
+                <span className="text-[11px] font-mono text-slate-400">
+                  0,24 ≤ d/D ≤ 0,60
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -329,7 +338,7 @@ export default function ModuloDurezaMetalografia() {
                   <label className="text-xs font-semibold text-slate-500">
                     Carga ({unidadeCargaBrinell})
                   </label>
-                  <div className="grid grid-cols-2 p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-2 p-0.5 rounded-full ${TRILHO_PILL_CLARO}`}>
                     {["kgf", "N"].map((u) => (
                       <button
                         key={u}
@@ -337,8 +346,8 @@ export default function ModuloDurezaMetalografia() {
                         onClick={() => setUnidadeCargaBrinell(u)}
                         className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                           unidadeCargaBrinell === u
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         {u}
@@ -374,7 +383,7 @@ export default function ModuloDurezaMetalografia() {
                       key={val}
                       type="button"
                       onClick={() => setDiametroEsfera(val)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-white/5 border border-slate-300/80 dark:border-transparent text-slate-700 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
                     >
                       {val} mm
                     </button>
@@ -396,20 +405,6 @@ export default function ModuloDurezaMetalografia() {
                 />
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-              {EXEMPLOS_BRINELL_PRESET.map((ex) => (
-                <button
-                  key={ex.nome}
-                  type="button"
-                  onClick={() => aplicarExemploBrinell(ex.nome)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {ex.nome}
-                </button>
-              ))}
-            </div>
           </section>
         )}
 
@@ -419,9 +414,22 @@ export default function ModuloDurezaMetalografia() {
               <h3 className="text-sm font-bold text-slate-900">
                 Conversor de Dureza (ASTM E140)
               </h3>
-              <span className="text-[11px] font-mono text-slate-400">
-                Aços não austeníticos
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <MenuExemplos
+                  itens={CHIPS_E140.map((c) => ({
+                    id: c.label,
+                    titulo: c.label,
+                    badge: c.escala,
+                    onSelect: () => {
+                      setEscalaE140(c.escala);
+                      setValorE140(c.valor);
+                    },
+                  }))}
+                />
+                <span className="text-[11px] font-mono text-slate-400">
+                  Aços não austeníticos
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -429,7 +437,7 @@ export default function ModuloDurezaMetalografia() {
                 <label className="block text-xs font-semibold text-slate-500 mb-2">
                   Escala de origem
                 </label>
-                <div className="grid grid-cols-4 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-4 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {["HRC", "HRB", "HV", "HBW"].map((esc) => (
                     <button
                       key={esc}
@@ -437,8 +445,8 @@ export default function ModuloDurezaMetalografia() {
                       onClick={() => setEscalaE140(esc)}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         escalaE140 === esc
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {esc}
@@ -461,23 +469,6 @@ export default function ModuloDurezaMetalografia() {
                 />
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-              {CHIPS_E140.map((c) => (
-                <button
-                  key={c.label}
-                  type="button"
-                  onClick={() => {
-                    setEscalaE140(c.escala);
-                    setValorE140(c.valor);
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
           </section>
         )}
 
@@ -487,23 +478,36 @@ export default function ModuloDurezaMetalografia() {
               <h3 className="text-sm font-bold text-slate-900">
                 Tamanho de Grão (ASTM E112)
               </h3>
-              <span className="text-[11px] font-mono text-slate-400">
-                G = 1 + log₂(N<sub className="pr-0.5">100</sub>)
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <MenuExemplos
+                  itens={EXEMPLOS_GRAO_PRESET.map((ex) => ({
+                    id: ex.nome,
+                    titulo: ex.nome,
+                    descricao:
+                      ex.modo === "planimetrico"
+                        ? "Planimétrico (Jeffries)"
+                        : "Intercepto linear (Heyn)",
+                    onSelect: () => aplicarExemploGrao(ex.nome),
+                  }))}
+                />
+                <span className="text-[11px] font-mono text-slate-400">
+                  G = 1 + log₂(N<sub className="pr-0.5">100</sub>)
+                </span>
+              </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Método de determinação
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoGrao("planimetrico")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoGrao === "planimetrico"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Planimétrico (Jeffries)
@@ -513,8 +517,8 @@ export default function ModuloDurezaMetalografia() {
                   onClick={() => setModoGrao("intercepto")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoGrao === "intercepto"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Intercepto (Heyn)
@@ -552,14 +556,14 @@ export default function ModuloDurezaMetalografia() {
                   <label className="block text-xs font-semibold text-slate-500 mb-2">
                     Unidade da contagem
                   </label>
-                  <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                     <button
                       type="button"
                       onClick={() => setUnidadeDensidadeGrao("graos/mm2")}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         unidadeDensidadeGrao === "graos/mm2"
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       grãos/mm²
@@ -569,8 +573,8 @@ export default function ModuloDurezaMetalografia() {
                       onClick={() => setUnidadeDensidadeGrao("graos/pol2_100x")}
                       className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                         unidadeDensidadeGrao === "graos/pol2_100x"
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       grãos/pol² (100×)
@@ -580,14 +584,14 @@ export default function ModuloDurezaMetalografia() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   <button
                     type="button"
                     onClick={() => setSubmodoIntercepto("direto")}
                     className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                       submodoIntercepto === "direto"
-                        ? tema.pillAtiva
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
                     }`}
                   >
                     Direto (ℓ̄)
@@ -597,8 +601,8 @@ export default function ModuloDurezaMetalografia() {
                     onClick={() => setSubmodoIntercepto("contagem")}
                     className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                       submodoIntercepto === "contagem"
-                        ? tema.pillAtiva
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
                     }`}
                   >
                     Contagem na micrografia (L, M, P)
@@ -624,7 +628,7 @@ export default function ModuloDurezaMetalografia() {
                       <label className="block text-xs font-semibold text-slate-500 mb-2">
                         Unidade de ℓ̄
                       </label>
-                      <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                      <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                         {[
                           { id: "um", label: "µm" },
                           { id: "mm", label: "mm" },
@@ -635,8 +639,8 @@ export default function ModuloDurezaMetalografia() {
                             onClick={() => setUnidadeIntercepto(u.id)}
                             className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                               unidadeIntercepto === u.id
-                                ? tema.pillAtiva
-                                : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                                ? pillAtivaClaro(tema)
+                                : PILL_INATIVA_CLARO
                             }`}
                           >
                             {u.label}
@@ -694,20 +698,6 @@ export default function ModuloDurezaMetalografia() {
                 )}
               </div>
             )}
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-              {EXEMPLOS_GRAO_PRESET.map((ex) => (
-                <button
-                  key={ex.nome}
-                  type="button"
-                  onClick={() => aplicarExemploGrao(ex.nome)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {ex.nome}
-                </button>
-              ))}
-            </div>
           </section>
         )}
       </div>
@@ -741,12 +731,12 @@ export default function ModuloDurezaMetalografia() {
                     <span className="normal-case tracking-normal">(HV)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoVickers.hv.toFixed(1)}
+                    {fmtNum(resultadoVickers.hv, 1)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">HV</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                    {resultadoVickers.durezaMPa.toFixed(0)} MPa ·{" "}
-                    {resultadoVickers.durezaGPa.toFixed(2)} GPa
+                    {fmtNum(resultadoVickers.durezaMPa, 0)} MPa ·{" "}
+                    {fmtNum(resultadoVickers.durezaGPa, 2)} GPa
                   </div>
 
                   <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
@@ -755,7 +745,7 @@ export default function ModuloDurezaMetalografia() {
                         Diag. média (d)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoVickers.diagonalMediaUm.toFixed(1)} µm
+                        {fmtNum(resultadoVickers.diagonalMediaUm, 1)} µm
                       </span>
                     </div>
                     <div>
@@ -763,7 +753,7 @@ export default function ModuloDurezaMetalografia() {
                         Assimetria
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoVickers.assimetriaPct.toFixed(2)}%
+                        {fmtNum(resultadoVickers.assimetriaPct, 2)}%
                       </span>
                     </div>
                     <div>
@@ -771,7 +761,7 @@ export default function ModuloDurezaMetalografia() {
                         Espessura mín. (t<sub className="pr-0.5">mín</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoVickers.espessuraMinimaMm.toFixed(3)} mm
+                        {fmtNum(resultadoVickers.espessuraMinimaMm, 3)} mm
                       </span>
                     </div>
                   </div>
@@ -799,11 +789,11 @@ export default function ModuloDurezaMetalografia() {
                         Carga aplicada (F)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoVickers.cargaN.toFixed(2)} N
+                        {fmtNum(resultadoVickers.cargaN, 2)} N
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoVickers.cargaKgf.toFixed(3)} kgf
+                      {fmtNum(resultadoVickers.cargaKgf, 3)} kgf
                     </div>
                   </div>
 
@@ -813,12 +803,12 @@ export default function ModuloDurezaMetalografia() {
                         Profundidade da indentação (h)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoVickers.profundidadeMm.toFixed(4)} mm · d ={" "}
-                        {resultadoVickers.diagonalMediaMm.toFixed(4)} mm
+                        {fmtNum(resultadoVickers.profundidadeMm, 4)} mm · d ={" "}
+                        {fmtNum(resultadoVickers.diagonalMediaMm, 4)} mm
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoVickers.profundidadeUm.toFixed(2)} µm
+                      {fmtNum(resultadoVickers.profundidadeUm, 2)} µm
                     </div>
                   </div>
 
@@ -830,16 +820,16 @@ export default function ModuloDurezaMetalografia() {
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
                           {resultadoVickers.conversaoE140.hrc !== null &&
-                            `${resultadoVickers.conversaoE140.hrc.toFixed(1)} HRC · `}
+                            `${fmtNum(resultadoVickers.conversaoE140.hrc, 1)} HRC · `}
                           {resultadoVickers.conversaoE140.hrb !== null &&
-                            `${resultadoVickers.conversaoE140.hrb.toFixed(1)} HRB · `}
+                            `${fmtNum(resultadoVickers.conversaoE140.hrb, 1)} HRB · `}
                           {resultadoVickers.conversaoE140.hbw !== null &&
-                            `${resultadoVickers.conversaoE140.hbw.toFixed(0)} HBW`}
+                            `${fmtNum(resultadoVickers.conversaoE140.hbw, 0)} HBW`}
                         </div>
                       </div>
                       <div className={`font-mono text-sm font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
                         {resultadoVickers.conversaoE140.utsEstimadaMPa !== null
-                          ? `~${resultadoVickers.conversaoE140.utsEstimadaMPa.toFixed(0)} MPa`
+                          ? `~${fmtNum(resultadoVickers.conversaoE140.utsEstimadaMPa, 0)} MPa`
                           : "—"}
                       </div>
                     </div>
@@ -858,12 +848,12 @@ export default function ModuloDurezaMetalografia() {
                     <span className="normal-case tracking-normal">(HBW)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoBrinell.hbw.toFixed(1)}
+                    {fmtNum(resultadoBrinell.hbw, 1)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">HBW</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                    {resultadoBrinell.durezaMPa.toFixed(0)} MPa ·{" "}
-                    {resultadoBrinell.durezaGPa.toFixed(2)} GPa
+                    {fmtNum(resultadoBrinell.durezaMPa, 0)} MPa ·{" "}
+                    {fmtNum(resultadoBrinell.durezaGPa, 2)} GPa
                   </div>
 
                   <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
@@ -872,7 +862,7 @@ export default function ModuloDurezaMetalografia() {
                         Razão (d/D)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBrinell.razaoImpressao.toFixed(3)}
+                        {fmtNum(resultadoBrinell.razaoImpressao, 3)}
                       </span>
                     </div>
                     <div>
@@ -880,7 +870,7 @@ export default function ModuloDurezaMetalografia() {
                         Fator K (F/D²)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBrinell.fatorCargaK.toFixed(1)}
+                        {fmtNum(resultadoBrinell.fatorCargaK, 1)}
                       </span>
                     </div>
                     <div>
@@ -888,7 +878,7 @@ export default function ModuloDurezaMetalografia() {
                         Espessura mín. (t<sub className="pr-0.5">mín</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoBrinell.espessuraMinimaMm.toFixed(2)} mm
+                        {fmtNum(resultadoBrinell.espessuraMinimaMm, 2)} mm
                       </span>
                     </div>
                   </div>
@@ -916,11 +906,11 @@ export default function ModuloDurezaMetalografia() {
                         Carga aplicada (F)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoBrinell.cargaN.toFixed(1)} N
+                        {fmtNum(resultadoBrinell.cargaN, 1)} N
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoBrinell.cargaKgf.toFixed(1)} kgf
+                      {fmtNum(resultadoBrinell.cargaKgf, 1)} kgf
                     </div>
                   </div>
 
@@ -930,12 +920,12 @@ export default function ModuloDurezaMetalografia() {
                         Profundidade da calota (h)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        Esfera D = {resultadoBrinell.diametroEsferaMm} mm · d ={" "}
-                        {resultadoBrinell.diametroImpressaoMm} mm
+                        Esfera D = {fmtNumMax(resultadoBrinell.diametroEsferaMm, 2)} mm · d ={" "}
+                        {fmtNumMax(resultadoBrinell.diametroImpressaoMm, 2)} mm
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoBrinell.profundidadeMm.toFixed(4)} mm
+                      {fmtNum(resultadoBrinell.profundidadeMm, 4)} mm
                     </div>
                   </div>
 
@@ -946,15 +936,15 @@ export default function ModuloDurezaMetalografia() {
                           Equivalência ASTM E140 (aços)
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                          {resultadoBrinell.conversaoE140.hv.toFixed(0)} HV
+                          {fmtNum(resultadoBrinell.conversaoE140.hv, 0)} HV
                           {resultadoBrinell.conversaoE140.hrc !== null &&
-                            ` · ${resultadoBrinell.conversaoE140.hrc.toFixed(1)} HRC`}
+                            ` · ${fmtNum(resultadoBrinell.conversaoE140.hrc, 1)} HRC`}
                           {resultadoBrinell.conversaoE140.hrb !== null &&
-                            ` · ${resultadoBrinell.conversaoE140.hrb.toFixed(1)} HRB`}
+                            ` · ${fmtNum(resultadoBrinell.conversaoE140.hrb, 1)} HRB`}
                         </div>
                       </div>
                       <div className={`font-mono text-sm font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                        ~{resultadoBrinell.conversaoE140.utsEstimadaMPa.toFixed(0)} MPa UTS
+                        ~{fmtNum(resultadoBrinell.conversaoE140.utsEstimadaMPa, 0)} MPa UTS
                       </div>
                     </div>
                   )}
@@ -972,30 +962,30 @@ export default function ModuloDurezaMetalografia() {
                     <span className="normal-case tracking-normal">(HV)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoE140.hv.toFixed(1)}
+                    {fmtNum(resultadoE140.hv, 1)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">HV</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
-                    Origem: {resultadoE140.valorOrigem} {resultadoE140.escalaOrigem}
+                    Origem: {fmtNumMax(resultadoE140.valorOrigem, 2)} {resultadoE140.escalaOrigem}
                   </div>
 
                   <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 border-t ${tema.visorDivisor}`}>
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">HRC</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoE140.hrc !== null ? resultadoE140.hrc.toFixed(1) : "—"}
+                        {resultadoE140.hrc !== null ? fmtNum(resultadoE140.hrc, 1) : "—"}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">HRB</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoE140.hrb !== null ? resultadoE140.hrb.toFixed(1) : "—"}
+                        {resultadoE140.hrb !== null ? fmtNum(resultadoE140.hrb, 1) : "—"}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">HBW</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoE140.hbw !== null ? resultadoE140.hbw.toFixed(1) : "—"}
+                        {resultadoE140.hbw !== null ? fmtNum(resultadoE140.hbw, 1) : "—"}
                       </span>
                     </div>
                   </div>
@@ -1028,7 +1018,7 @@ export default function ModuloDurezaMetalografia() {
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
                       {resultadoE140.utsEstimadaMPa !== null
-                        ? `~${resultadoE140.utsEstimadaMPa.toFixed(0)} MPa`
+                        ? `~${fmtNum(resultadoE140.utsEstimadaMPa, 0)} MPa`
                         : "—"}
                     </div>
                   </div>
@@ -1046,7 +1036,7 @@ export default function ModuloDurezaMetalografia() {
                     <span className="normal-case tracking-normal">(G)</span>
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resultadoGrao.numeroASTM.toFixed(2)}
+                    {fmtNum(resultadoGrao.numeroASTM, 2)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">ASTM</span>
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-1 tabular-nums">
@@ -1062,7 +1052,7 @@ export default function ModuloDurezaMetalografia() {
                         Densidade (N<sub className="pr-0.5">A</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoGrao.nAMm2.toFixed(1)} /mm²
+                        {fmtNum(resultadoGrao.nAMm2, 1)} /mm²
                       </span>
                     </div>
                     <div>
@@ -1070,7 +1060,7 @@ export default function ModuloDurezaMetalografia() {
                         Diâm. eq. (d<sub className="pr-0.5">eq</sub>)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoGrao.diametroEquivalenteUm.toFixed(1)} µm
+                        {fmtNum(resultadoGrao.diametroEquivalenteUm, 1)} µm
                       </span>
                     </div>
                     <div>
@@ -1078,7 +1068,7 @@ export default function ModuloDurezaMetalografia() {
                         Área média (Ā)
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resultadoGrao.areaMediaGraoUm2.toFixed(0)} µm²
+                        {fmtNum(resultadoGrao.areaMediaGraoUm2, 0)} µm²
                       </span>
                     </div>
                   </div>
@@ -1106,11 +1096,11 @@ export default function ModuloDurezaMetalografia() {
                         Contagem padrão a 100× (N<sub className="pr-0.5">100</sub>)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        N<sub className="pr-0.5">A</sub> = {resultadoGrao.nAMm2.toFixed(2)} grãos/mm²
+                        N<sub className="pr-0.5">A</sub> = {fmtNum(resultadoGrao.nAMm2, 2)} grãos/mm²
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoGrao.n100Pol2.toFixed(2)} /pol²
+                      {fmtNum(resultadoGrao.n100Pol2, 2)} /pol²
                     </div>
                   </div>
 
@@ -1120,11 +1110,11 @@ export default function ModuloDurezaMetalografia() {
                         Área média do grão (Ā)
                       </div>
                       <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                        {resultadoGrao.areaMediaGraoMm2.toExponential(3)} mm²
+                        {fmtExp(resultadoGrao.areaMediaGraoMm2, 3)} mm²
                       </div>
                     </div>
                     <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                      {resultadoGrao.areaMediaGraoUm2.toFixed(1)} µm²
+                      {fmtNum(resultadoGrao.areaMediaGraoUm2, 1)} µm²
                     </div>
                   </div>
 
@@ -1135,11 +1125,11 @@ export default function ModuloDurezaMetalografia() {
                           Intercepto linear médio (ℓ̄)
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                          {resultadoGrao.interceptoMedioMm.toFixed(5)} mm
+                          {fmtNum(resultadoGrao.interceptoMedioMm, 5)} mm
                         </div>
                       </div>
                       <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                        {resultadoGrao.interceptoMedioUm.toFixed(2)} µm
+                        {fmtNum(resultadoGrao.interceptoMedioUm, 2)} µm
                       </div>
                     </div>
                   )}
@@ -1152,3 +1142,5 @@ export default function ModuloDurezaMetalografia() {
     </div>
   );
 }
+
+export default memo(ModuloDurezaMetalografia);

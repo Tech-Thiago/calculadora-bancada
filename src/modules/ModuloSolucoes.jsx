@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Scale, AlertTriangle, FlaskConical, Droplets, ArrowRightLeft } from "lucide-react";
 import { SOLIDOS_SOLUCOES, LIQUIDOS_CONCENTRADOS } from "../data/reagentesSolucoes";
 import {
@@ -11,10 +11,11 @@ import AtalhosEscala from "../components/AtalhosEscala";
 import BalaoVolumetricoSvg from "../components/BalaoVolumetricoSvg";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
 
 const tema = TEMAS_MODULO.solucoes;
 
-export default function ModuloSolucoes({ onAbrirModoBalanca }) {
+function ModuloSolucoes({ onAbrirModoBalanca }) {
   const [submodo, setSubmodo] = useState("solido");
 
   const [solido, setSolido] = useState({
@@ -120,8 +121,8 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
           nome: `${resSolido.formula} — ${resSolido.nome}`,
           massaG: resSolido.massaPesarG,
           alertas: resSolido.alertas,
-          detalhe: `Pureza ${resSolido.purezaPct.toFixed(1)}%${
-            resSolido.massaMolar ? ` · MM ${resSolido.massaMolar.toFixed(2)} g/mol` : ""
+          detalhe: `Pureza ${fmtNum(resSolido.purezaPct, 1)}%${
+            resSolido.massaMolar ? ` · MM ${fmtNum(resSolido.massaMolar, 2)} g/mol` : ""
           }`,
         },
       ],
@@ -139,10 +140,10 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
           id: "soluto-liquido",
           nome: `${resLiquido.formula} — ${resLiquido.nome}`,
           valorDisplay: usarUl
-            ? `${resLiquido.volumePipetarUl.toFixed(1)} µL`
-            : `${resLiquido.volumePipetarMl.toFixed(3)} mL`,
+            ? `${fmtNum(resLiquido.volumePipetarUl, 1)} µL`
+            : `${fmtNum(resLiquido.volumePipetarMl, 2)} mL`,
           alertas: resLiquido.alertas,
-          detalhe: `Equivalente em massa: ${resLiquido.massaEquivalenteG.toFixed(4)} g · Completar até ${resLiquido.volumeFinalMl.toFixed(1)} mL`,
+          detalhe: `Equivalente em massa: ${fmtNum(resLiquido.massaEquivalenteG, 2)} g · Completar até ${fmtNum(resLiquido.volumeFinalMl, 2)} mL`,
         },
       ],
     });
@@ -152,19 +153,19 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
     if (!resDiluicao.valido) return;
     onAbrirModoBalanca({
       titulo: `Diluição (C₁V₁ = C₂V₂)`,
-      subtitulo: `Fator de diluição: ${resDiluicao.fatorDiluicao.toFixed(2)}x · Final: ${resDiluicao.v2} ${resDiluicao.unidadeV2}`,
+      subtitulo: `Fator de diluição: ${fmtNum(resDiluicao.fatorDiluicao, 2)}x · Final: ${fmtNumMax(resDiluicao.v2, 2)} ${resDiluicao.unidadeV2}`,
       itens: [
         {
           id: "dil-estoque",
           nome: `${resDiluicao.nomeSolucao} (${diluicao.c1} ${diluicao.unidadeC1})`,
-          valorDisplay: `${resDiluicao.v1.toFixed(3)} ${resDiluicao.unidadeV2}`,
+          valorDisplay: `${resDiluicao.v1 < 1 ? fmtNum(resDiluicao.v1, 3) : fmtNum(resDiluicao.v1, 2)} ${resDiluicao.unidadeV2}`,
           detalhe: "Alíquota da solução estoque",
         },
         {
           id: "dil-solvente",
           nome: "Solvente (completar volume)",
-          valorDisplay: `${resDiluicao.vSolvente.toFixed(3)} ${resDiluicao.unidadeV2}`,
-          detalhe: `Volume final: ${resDiluicao.v2} ${resDiluicao.unidadeV2} (${diluicao.c2} ${diluicao.unidadeC2})`,
+          valorDisplay: `${fmtNum(resDiluicao.vSolvente, 2)} ${resDiluicao.unidadeV2}`,
+          detalhe: `Volume final: ${fmtNumMax(resDiluicao.v2, 2)} ${resDiluicao.unidadeV2} (${diluicao.c2} ${diluicao.unidadeC2})`,
         },
       ],
     });
@@ -180,7 +181,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
           className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
             submodo === "solido"
               ? tema.pillSubmodoAtiva
-              : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5"
+              : "text-slate-700 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:bg-white/5"
           }`}
         >
           <FlaskConical className="w-4 h-4" /> A partir de Sólido
@@ -192,7 +193,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
           className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
             submodo === "liquido"
               ? tema.pillSubmodoAtiva
-              : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5"
+              : "text-slate-700 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:bg-white/5"
           }`}
         >
           <Droplets className="w-4 h-4" /> Líquido Concentrado (P.A.)
@@ -204,7 +205,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
           className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
             submodo === "diluicao"
               ? tema.pillSubmodoAtiva
-              : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5"
+              : "text-slate-700 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:bg-white/5"
           }`}
         >
           <ArrowRightLeft className="w-4 h-4" /> Diluição (C₁V₁ = C₂V₂)
@@ -361,7 +362,9 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                     Pesar na balança
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resSolido.massaPesarG.toFixed(4)}
+                    {resSolido.massaPesarG < 1
+                      ? fmtNum(resSolido.massaPesarG, 3)
+                      : fmtNum(resSolido.massaPesarG, 2)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
                   </div>
 
@@ -370,7 +373,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                       <div>
                         <span className="block text-[11px] font-medium text-slate-500">Massa molar</span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resSolido.massaMolar.toFixed(2)} g/mol
+                          {fmtNum(resSolido.massaMolar, 2)} g/mol
                         </span>
                       </div>
                     )}
@@ -378,7 +381,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                       <div>
                         <span className="block text-[11px] font-medium text-slate-500">Mols de soluto</span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resSolido.mols.toFixed(5)} mol
+                          {fmtNum(resSolido.mols, 5)} mol
                         </span>
                       </div>
                     )}
@@ -570,8 +573,8 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
                     {resLiquido.volumePipetarMl >= 1
-                      ? resLiquido.volumePipetarMl.toFixed(3)
-                      : resLiquido.volumePipetarUl.toFixed(1)}
+                      ? fmtNum(resLiquido.volumePipetarMl, 2)
+                      : fmtNum(resLiquido.volumePipetarUl, 1)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">
                       {resLiquido.volumePipetarMl >= 1 ? "mL" : "µL"}
                     </span>
@@ -581,14 +584,14 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">Massa equivalente</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resLiquido.massaEquivalenteG.toFixed(4)} g
+                        {fmtNum(resLiquido.massaEquivalenteG, 2)} g
                       </span>
                     </div>
                     {resLiquido.molaridadeEstoque && (
                       <div>
                         <span className="block text-[11px] font-medium text-slate-500">Molaridade do frasco</span>
                         <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                          {resLiquido.molaridadeEstoque.toFixed(2)} M
+                          {fmtNum(resLiquido.molaridadeEstoque, 3)} M
                         </span>
                       </div>
                     )}
@@ -756,7 +759,7 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Resultado</span>
                   <span className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
-                    {resDiluicao.fatorDiluicao.toFixed(2)}x
+                    {fmtNum(resDiluicao.fatorDiluicao, 2)}x
                   </span>
                 </div>
 
@@ -765,7 +768,9 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                     Alíquota estoque (V₁)
                   </span>
                   <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                    {resDiluicao.v1.toFixed(3)}
+                    {resDiluicao.v1 < 1
+                      ? fmtNum(resDiluicao.v1, 3)
+                      : fmtNum(resDiluicao.v1, 2)}
                     <span className="text-lg font-semibold text-slate-400 ml-1.5">{resDiluicao.unidadeV2}</span>
                   </div>
 
@@ -773,13 +778,13 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">Solvente a completar</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resDiluicao.vSolvente.toFixed(3)} {resDiluicao.unidadeV2}
+                        {fmtNum(resDiluicao.vSolvente, 2)} {resDiluicao.unidadeV2}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[11px] font-medium text-slate-500">Fator de diluição</span>
                       <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                        {resDiluicao.fatorDiluicao.toFixed(2)}x
+                        {fmtNum(resDiluicao.fatorDiluicao, 2)}x
                       </span>
                     </div>
                   </div>
@@ -816,3 +821,5 @@ export default function ModuloSolucoes({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloSolucoes);

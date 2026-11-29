@@ -1,15 +1,18 @@
-﻿import { useMemo, useState } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import { Plus, Trash2, Scale } from "lucide-react";
 import { calcularPolimero, SISTEMAS_RESINA_PRESET } from "../utils/calculoPolimeros";
 import BarraProporcao from "../components/BarraProporcao";
 import AtalhosEscala from "../components/AtalhosEscala";
 import InputStepper from "../components/InputStepper";
+import MenuExemplos from "../components/MenuExemplos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { parseNumeroBr, sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtNumMax } from "../components/formatacaoUI";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.polimeros;
 
-export default function ModuloPolimeros({ onAbrirModoBalanca }) {
+function ModuloPolimeros({ onAbrirModoBalanca }) {
   const [modo, setModo] = useState("estequiometrico");
   const [resinaNome, setResinaNome] = useState("Resina Epóxi DGEBA");
   const [resinaPureza, setResinaPureza] = useState("100");
@@ -102,15 +105,15 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
     if (!resultado.valido) return;
     onAbrirModoBalanca({
       titulo: `Polímeros e Resinas (${resinaNome})`,
-      subtitulo: `Total: ${resultado.massaTotalG.toFixed(4)} g${
-        resultado.volumeTotalMl ? ` · Vol. est.: ${resultado.volumeTotalMl.toFixed(2)} mL` : ""
-      } · Endurecedor: ${resultado.phrEndurecedor.toFixed(2)} phr`,
+      subtitulo: `Total: ${fmtNum(resultado.massaTotalG, 2)} g${
+        resultado.volumeTotalMl ? ` · Vol. est.: ${fmtNum(resultado.volumeTotalMl, 2)} mL` : ""
+      } · Endurecedor: ${fmtNum(resultado.phrEndurecedor, 2)} phr`,
       itens: resultado.itens.map((item) => ({
         id: item.id,
         nome: item.nome,
         massaG: item.massaG,
-        detalhe: `${item.phr.toFixed(2)} phr · ${item.wtPct.toFixed(2)}% wt · Pureza ${item.purezaPct}%${
-          item.volumeMl ? ` · ~${item.volumeMl.toFixed(2)} mL` : ""
+        detalhe: `${fmtNum(item.phr, 2)} phr · ${fmtNum(item.wtPct, 1)}% wt · Pureza ${fmtNumMax(item.purezaPct, 2)}%${
+          item.volumeMl ? ` · ~${fmtNum(item.volumeMl, 2)} mL` : ""
         }`,
       })),
     });
@@ -123,29 +126,39 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
         <section className="bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900">Sistema resina / endurecedor</h3>
-            <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
-              <button
-                type="button"
-                onClick={() => setModo("estequiometrico")}
-                className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
-                  modo === "estequiometrico"
-                    ? tema.pillAtiva
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
-                }`}
-              >
-                EEW / AHEW
-              </button>
-              <button
-                type="button"
-                onClick={() => setModo("phr")}
-                className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
-                  modo === "phr"
-                    ? tema.pillAtiva
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
-                }`}
-              >
-                PHR direto
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <MenuExemplos
+                itens={SISTEMAS_RESINA_PRESET.map((p) => ({
+                  id: p.nome,
+                  titulo: p.nome,
+                  descricao: `${p.resinaNome} + ${p.endurecedorNome}`,
+                  onSelect: () => aplicarPreset(p.nome),
+                }))}
+              />
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
+                <button
+                  type="button"
+                  onClick={() => setModo("estequiometrico")}
+                  className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
+                    modo === "estequiometrico"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
+                  }`}
+                >
+                  EEW / AHEW
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModo("phr")}
+                  className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
+                    modo === "phr"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
+                  }`}
+                >
+                  PHR direto
+                </button>
+              </div>
             </div>
           </div>
 
@@ -293,20 +306,6 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
               />
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-            {SISTEMAS_RESINA_PRESET.map((p) => (
-              <button
-                key={p.nome}
-                type="button"
-                onClick={() => aplicarPreset(p.nome)}
-                className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-              >
-                {p.nome}
-              </button>
-            ))}
-          </div>
         </section>
 
         <section className="bg-white p-6 space-y-4">
@@ -403,7 +402,7 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Formulação</span>
               <span className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border ${tema.headerBadge}`}>
-                {resultado.somaPhr.toFixed(1)} phr total
+                {fmtNum(resultado.somaPhr, 1)} phr total
               </span>
             </div>
 
@@ -412,7 +411,7 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
                 Massa total a pesar (corrigida por pureza)
               </span>
               <div className="text-4xl font-mono font-extrabold tracking-tight text-slate-900 mt-1.5 tabular-nums">
-                {resultado.massaTotalG.toFixed(4)}
+                {fmtNum(resultado.massaTotalG, 2)}
                 <span className="text-lg font-semibold text-slate-400 ml-1.5">g</span>
               </div>
 
@@ -420,14 +419,14 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
                 <div>
                   <span className="block text-[11px] font-medium text-slate-500">Endurecedor</span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultado.phrEndurecedor.toFixed(2)} phr
+                    {fmtNum(resultado.phrEndurecedor, 2)} phr
                   </span>
                 </div>
                 {resultado.razaoResinaEnd && (
                   <div>
                     <span className="block text-[11px] font-medium text-slate-500">Resina : End.</span>
                     <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                      {resultado.razaoResinaEnd.toFixed(2)} : 1
+                      {fmtNum(resultado.razaoResinaEnd, 2)} : 1
                     </span>
                   </div>
                 )}
@@ -435,7 +434,7 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
                   <div>
                     <span className="block text-[11px] font-medium text-slate-500">Vol. estimado</span>
                     <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                      {resultado.volumeTotalMl.toFixed(1)} mL
+                      {fmtNum(resultado.volumeTotalMl, 2)} mL
                     </span>
                   </div>
                 )}
@@ -456,12 +455,12 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-slate-900 truncate">{item.nome}</div>
                     <div className="text-xs font-mono text-slate-500 mt-0.5">
-                      {item.phr.toFixed(2)} phr · {item.wtPct.toFixed(2)}% wt · Pur. {item.purezaPct}%
-                      {item.volumeMl ? ` · ~${item.volumeMl.toFixed(2)} mL` : ""}
+                      {fmtNum(item.phr, 2)} phr · {fmtNum(item.wtPct, 1)}% wt · Pur. {fmtNumMax(item.purezaPct, 2)}%
+                      {item.volumeMl ? ` · ~${fmtNum(item.volumeMl, 2)} mL` : ""}
                     </div>
                   </div>
                   <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                    {item.massaG.toFixed(4)} g
+                    {fmtNum(item.massaG, 2)} g
                   </div>
                 </div>
               ))}
@@ -480,3 +479,5 @@ export default function ModuloPolimeros({ onAbrirModoBalanca }) {
     </div>
   );
 }
+
+export default memo(ModuloPolimeros);

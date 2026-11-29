@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import {
   EXEMPLOS_MECANICOS_PRESET,
@@ -9,42 +9,45 @@ import {
 } from "../utils/calculoMecanicos";
 import { TEMAS_MODULO } from "../utils/temaModulos";
 import { sanitizarNumeroDecimal } from "../utils/numeroInput";
+import { fmtNum, fmtExp } from "../components/formatacaoUI";
+import MenuExemplos from "../components/MenuExemplos";
+import { pillAtivaClaro, PILL_INATIVA_CLARO, TRILHO_PILL_CLARO } from "../components/temaClaroUI";
 
 const tema = TEMAS_MODULO.mecanicos;
 
 function formatarTensaoPrincipal(valorPa, unidadeTensao) {
   if (unidadeTensao === "GPa") {
     return {
-      principal: (valorPa / 1e9).toFixed(4),
+      principal: fmtNum(valorPa / 1e9, 4),
       unidade: "GPa",
-      secundaria: `${(valorPa / 1e6).toFixed(2)} MPa · ${(valorPa / (9.80665 * 1e6)).toFixed(2)} kgf/mm²`,
+      secundaria: `${fmtNum(valorPa / 1e6, 2)} MPa · ${fmtNum(valorPa / (9.80665 * 1e6), 2)} kgf/mm²`,
     };
   }
   if (unidadeTensao === "kgf/mm2") {
     return {
-      principal: (valorPa / (9.80665 * 1e6)).toFixed(3),
+      principal: fmtNum(valorPa / (9.80665 * 1e6), 3),
       unidade: "kgf/mm²",
-      secundaria: `${(valorPa / 1e6).toFixed(2)} MPa · ${(valorPa / 1e9).toFixed(4)} GPa`,
+      secundaria: `${fmtNum(valorPa / 1e6, 2)} MPa · ${fmtNum(valorPa / 1e9, 4)} GPa`,
     };
   }
   return {
-    principal: (valorPa / 1e6).toFixed(2),
+    principal: fmtNum(valorPa / 1e6, 2),
     unidade: "MPa",
-    secundaria: `${(valorPa / 1e9).toFixed(4)} GPa · ${(valorPa / (9.80665 * 1e6)).toFixed(2)} kgf/mm²`,
+    secundaria: `${fmtNum(valorPa / 1e9, 4)} GPa · ${fmtNum(valorPa / (9.80665 * 1e6), 2)} kgf/mm²`,
   };
 }
 
 function formatarTensaoCurta(valorPa, unidadeTensao) {
   if (unidadeTensao === "GPa") {
-    return `${(valorPa / 1e9).toFixed(4)} GPa`;
+    return `${fmtNum(valorPa / 1e9, 4)} GPa`;
   }
   if (unidadeTensao === "kgf/mm2") {
-    return `${(valorPa / (9.80665 * 1e6)).toFixed(2)} kgf/mm²`;
+    return `${fmtNum(valorPa / (9.80665 * 1e6), 2)} kgf/mm²`;
   }
-  return `${(valorPa / 1e6).toFixed(2)} MPa`;
+  return `${fmtNum(valorPa / 1e6, 2)} MPa`;
 }
 
-export default function ModuloMecanicos() {
+function ModuloMecanicos() {
   const exemploInicial = EXEMPLOS_MECANICOS_PRESET[0];
 
   const [modoModulo, setModoModulo] = useState("ensaio");
@@ -192,9 +195,21 @@ export default function ModuloMecanicos() {
             <h3 className="text-sm font-bold text-slate-900">
               Parâmetros do ensaio mecânico
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
-              Tração · Compressão
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {modoModulo === "ensaio" && (
+                <MenuExemplos
+                  itens={EXEMPLOS_MECANICOS_PRESET.map((ex) => ({
+                    id: ex.nome,
+                    titulo: ex.nome,
+                    descricao: `${ex.tipoEnsaio === "tracao" ? "Tração" : "Compressão"} · ${String(ex.forca).replace(".", ",")} ${ex.unidadeForca}`,
+                    onSelect: () => aplicarExemplo(ex.nome),
+                  }))}
+                />
+              )}
+              <span className="text-[11px] font-mono text-slate-400">
+                Tração · Compressão
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,14 +217,14 @@ export default function ModuloMecanicos() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Modo de cálculo
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setModoModulo("ensaio")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoModulo === "ensaio"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Ensaio Completo
@@ -219,8 +234,8 @@ export default function ModuloMecanicos() {
                   onClick={() => setModoModulo("conversor")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     modoModulo === "conversor"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Eng. ↔ Verd.
@@ -232,14 +247,14 @@ export default function ModuloMecanicos() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Solicitação
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setTipoEnsaio("tracao")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     tipoEnsaio === "tracao"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Tração
@@ -249,8 +264,8 @@ export default function ModuloMecanicos() {
                   onClick={() => setTipoEnsaio("compressao")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     tipoEnsaio === "compressao"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Compressão
@@ -266,7 +281,7 @@ export default function ModuloMecanicos() {
                   <label className="block text-xs font-semibold text-slate-500 mb-2">
                     Unidade de força
                   </label>
-                  <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                     {["N", "kN", "kgf"].map((u) => (
                       <button
                         key={u}
@@ -274,8 +289,8 @@ export default function ModuloMecanicos() {
                         onClick={() => setUnidadeForca(u)}
                         className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                           unidadeForca === u
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         {u}
@@ -288,7 +303,7 @@ export default function ModuloMecanicos() {
                   <label className="block text-xs font-semibold text-slate-500 mb-2">
                     Dimensões / compr.
                   </label>
-                  <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                     {["mm", "cm", "m"].map((u) => (
                       <button
                         key={u}
@@ -296,8 +311,8 @@ export default function ModuloMecanicos() {
                         onClick={() => setUnidadeDimensao(u)}
                         className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                           unidadeDimensao === u
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         {u}
@@ -312,7 +327,7 @@ export default function ModuloMecanicos() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Tensão de exibição
               </label>
-              <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 {[
                   { id: "MPa", label: "MPa" },
                   { id: "GPa", label: "GPa" },
@@ -324,8 +339,8 @@ export default function ModuloMecanicos() {
                     onClick={() => setUnidadeTensaoExibicao(u.id)}
                     className={`py-2 text-[11px] font-bold rounded-full transition cursor-pointer ${
                       unidadeTensaoExibicao === u.id
-                        ? tema.pillAtiva
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        ? pillAtivaClaro(tema)
+                        : PILL_INATIVA_CLARO
                     }`}
                   >
                     {u.label}
@@ -334,22 +349,6 @@ export default function ModuloMecanicos() {
               </div>
             </div>
           </div>
-
-          {modoModulo === "ensaio" && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-medium text-slate-400 mr-1">Exemplos:</span>
-              {EXEMPLOS_MECANICOS_PRESET.map((ex) => (
-                <button
-                  key={ex.nome}
-                  type="button"
-                  onClick={() => aplicarExemplo(ex.nome)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 transition cursor-pointer ${tema.chipHover}`}
-                >
-                  {ex.nome}
-                </button>
-              ))}
-            </div>
-          )}
         </section>
 
         {modoModulo === "ensaio" ? (
@@ -360,7 +359,7 @@ export default function ModuloMecanicos() {
                 <h3 className="text-sm font-bold text-slate-900">
                   Geometria da seção transversal
                 </h3>
-                <div className="grid grid-cols-3 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className={`grid grid-cols-3 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                   {[
                     { id: "circular", label: "Circular" },
                     { id: "retangular", label: "Retangular" },
@@ -372,8 +371,8 @@ export default function ModuloMecanicos() {
                       onClick={() => setGeometria(g.id)}
                       className={`px-3 py-1.5 text-xs font-bold rounded-full transition cursor-pointer ${
                         geometria === g.id
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       {g.label}
@@ -467,14 +466,14 @@ export default function ModuloMecanicos() {
                       Área inicial da seção (A<sub className="pr-0.5">0</sub>)
                     </span>
                     <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
-                      {previaSecao.areaMm2.toFixed(3)} mm²
+                      {fmtNum(previaSecao.areaMm2, 2)} mm²
                     </span>
                   </div>
                   <div className="text-right font-mono text-xs text-slate-500 tabular-nums">
-                    <span>{previaSecao.areaM2.toExponential(4)} m²</span>
+                    <span>{fmtExp(previaSecao.areaM2, 4)} m²</span>
                     {previaSecao.espessuraParedeMm !== null && (
                       <span className="ml-3">
-                        t = {previaSecao.espessuraParedeMm.toFixed(2)} mm
+                        t = {fmtNum(previaSecao.espessuraParedeMm, 2)} mm
                       </span>
                     )}
                   </div>
@@ -507,11 +506,11 @@ export default function ModuloMecanicos() {
                   />
                   {previaForca.valido && (
                     <div className="text-xs font-mono text-slate-500 tabular-nums">
-                      {unidadeForca !== "N" && `${previaForca.valorN.toFixed(1)} N`}
+                      {unidadeForca !== "N" && `${fmtNum(previaForca.valorN, 1)} N`}
                       {unidadeForca !== "N" && " · "}
-                      {unidadeForca !== "kN" && `${previaForca.valorKN.toFixed(3)} kN`}
+                      {unidadeForca !== "kN" && `${fmtNum(previaForca.valorKN, 3)} kN`}
                       {unidadeForca !== "kN" && unidadeForca !== "kgf" && " · "}
-                      {unidadeForca !== "kgf" && `${previaForca.valorKgf.toFixed(2)} kgf`}
+                      {unidadeForca !== "kgf" && `${fmtNum(previaForca.valorKgf, 2)} kgf`}
                     </div>
                   )}
                 </div>
@@ -546,14 +545,14 @@ export default function ModuloMecanicos() {
                         </>
                       )}
                     </label>
-                    <div className="grid grid-cols-2 p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                    <div className={`grid grid-cols-2 p-0.5 rounded-full ${TRILHO_PILL_CLARO}`}>
                       <button
                         type="button"
                         onClick={() => setModoDeformacao("deltaL")}
                         className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                           modoDeformacao === "deltaL"
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         ΔL
@@ -563,8 +562,8 @@ export default function ModuloMecanicos() {
                         onClick={() => setModoDeformacao("comprimentoFinal")}
                         className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                           modoDeformacao === "comprimentoFinal"
-                            ? tema.pillAtiva
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                            ? pillAtivaClaro(tema)
+                            : PILL_INATIVA_CLARO
                         }`}
                       >
                         L<sub>f</sub>
@@ -595,14 +594,14 @@ export default function ModuloMecanicos() {
               <label className="block text-xs font-semibold text-slate-500 mb-2">
                 Direção da conversão
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+              <div className={`grid grid-cols-2 p-1 rounded-full ${TRILHO_PILL_CLARO}`}>
                 <button
                   type="button"
                   onClick={() => setDirecaoConv("eng_para_verd")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     direcaoConv === "eng_para_verd"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Engenharia → Verdadeira
@@ -612,8 +611,8 @@ export default function ModuloMecanicos() {
                   onClick={() => setDirecaoConv("verd_para_eng")}
                   className={`py-2 text-xs font-bold rounded-full transition cursor-pointer ${
                     direcaoConv === "verd_para_eng"
-                      ? tema.pillAtiva
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                      ? pillAtivaClaro(tema)
+                      : PILL_INATIVA_CLARO
                   }`}
                 >
                   Verdadeira → Engenharia
@@ -668,14 +667,14 @@ export default function ModuloMecanicos() {
                       </>
                     )}
                   </label>
-                  <div className="grid grid-cols-2 p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                  <div className={`grid grid-cols-2 p-0.5 rounded-full ${TRILHO_PILL_CLARO}`}>
                     <button
                       type="button"
                       onClick={() => setUnidadeDeformacaoConv("pct")}
                       className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                         unidadeDeformacaoConv === "pct"
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       %
@@ -685,8 +684,8 @@ export default function ModuloMecanicos() {
                       onClick={() => setUnidadeDeformacaoConv("fracao")}
                       className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition cursor-pointer ${
                         unidadeDeformacaoConv === "fracao"
-                          ? tema.pillAtiva
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          ? pillAtivaClaro(tema)
+                          : PILL_INATIVA_CLARO
                       }`}
                     >
                       mm/mm
@@ -757,7 +756,7 @@ export default function ModuloMecanicos() {
                     Deform. eng. (e)
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultadoEnsaio.deformacaoEngPct.toFixed(3)}%
+                    {fmtNum(resultadoEnsaio.deformacaoEngPct, 3)}%
                   </span>
                 </div>
                 <div>
@@ -766,7 +765,7 @@ export default function ModuloMecanicos() {
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
                     {resultadoEnsaio.moduloYoungGPa !== null
-                      ? `${resultadoEnsaio.moduloYoungGPa.toFixed(2)} GPa`
+                      ? `${fmtNum(resultadoEnsaio.moduloYoungGPa, 2)} GPa`
                       : "—"}
                   </span>
                 </div>
@@ -795,12 +794,12 @@ export default function ModuloMecanicos() {
                     Força aplicada (F)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {(resultadoEnsaio.entradasSI.forcaN / 1000).toFixed(4)} kN ·{" "}
-                    {(resultadoEnsaio.entradasSI.forcaN / 9.80665).toFixed(2)} kgf
+                    {fmtNum(resultadoEnsaio.entradasSI.forcaN / 1000, 3)} kN ·{" "}
+                    {fmtNum(resultadoEnsaio.entradasSI.forcaN / 9.80665, 2)} kgf
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoEnsaio.entradasSI.forcaN.toFixed(1)} N
+                  {fmtNum(resultadoEnsaio.entradasSI.forcaN, 1)} N
                 </div>
               </div>
 
@@ -810,13 +809,13 @@ export default function ModuloMecanicos() {
                     Área inicial (A<sub className="pr-0.5">0</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoEnsaio.areaInicialM2.toExponential(4)} m²
+                    {fmtExp(resultadoEnsaio.areaInicialM2, 4)} m²
                     {resultadoEnsaio.espessuraParedeMm !== null &&
-                      ` · t = ${resultadoEnsaio.espessuraParedeMm.toFixed(2)} mm`}
+                      ` · t = ${fmtNum(resultadoEnsaio.espessuraParedeMm, 2)} mm`}
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoEnsaio.areaInicialMm2.toFixed(3)} mm²
+                  {fmtNum(resultadoEnsaio.areaInicialMm2, 2)} mm²
                 </div>
               </div>
 
@@ -826,11 +825,11 @@ export default function ModuloMecanicos() {
                     Área instantânea (A)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoEnsaio.areaInstantaneaM2.toExponential(4)} m²
+                    {fmtExp(resultadoEnsaio.areaInstantaneaM2, 4)} m²
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoEnsaio.areaInstantaneaMm2.toFixed(3)} mm²
+                  {fmtNum(resultadoEnsaio.areaInstantaneaMm2, 2)} mm²
                 </div>
               </div>
 
@@ -840,12 +839,12 @@ export default function ModuloMecanicos() {
                     Deformação verdadeira (ε<sub className="pr-0.5">verd</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoEnsaio.deformacaoVerd.toFixed(6)} mm/mm · ΔL ={" "}
-                    {resultadoEnsaio.deltaLMm.toFixed(3)} mm
+                    {fmtNum(resultadoEnsaio.deformacaoVerd, 6)} mm/mm · ΔL ={" "}
+                    {fmtNum(resultadoEnsaio.deltaLMm, 3)} mm
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoEnsaio.deformacaoVerdPct.toFixed(3)}%
+                  {fmtNum(resultadoEnsaio.deformacaoVerdPct, 3)}%
                 </div>
               </div>
 
@@ -856,11 +855,11 @@ export default function ModuloMecanicos() {
                       Módulo de Young (E)
                     </div>
                     <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                      {resultadoEnsaio.moduloYoungMPa.toFixed(1)} MPa
+                      {fmtNum(resultadoEnsaio.moduloYoungMPa, 1)} MPa
                     </div>
                   </div>
                   <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                    {resultadoEnsaio.moduloYoungGPa.toFixed(2)} GPa
+                    {fmtNum(resultadoEnsaio.moduloYoungGPa, 2)} GPa
                   </div>
                 </div>
               )}
@@ -934,7 +933,7 @@ export default function ModuloMecanicos() {
                     Deform. eng. (e)
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultadoConversor.deformacaoEngPct.toFixed(3)}%
+                    {fmtNum(resultadoConversor.deformacaoEngPct, 3)}%
                   </span>
                 </div>
                 <div>
@@ -942,7 +941,7 @@ export default function ModuloMecanicos() {
                     Deform. verd. (ε<sub className="pr-0.5">verd</sub>)
                   </span>
                   <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
-                    {resultadoConversor.deformacaoVerdPct.toFixed(3)}%
+                    {fmtNum(resultadoConversor.deformacaoVerdPct, 3)}%
                   </span>
                 </div>
               </div>
@@ -955,12 +954,12 @@ export default function ModuloMecanicos() {
                     Tensão de engenharia (σ<sub className="pr-0.5">eng</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoConversor.tensaoEngGPa.toFixed(4)} GPa ·{" "}
-                    {resultadoConversor.tensaoEngKgfMm2.toFixed(2)} kgf/mm²
+                    {fmtNum(resultadoConversor.tensaoEngGPa, 4)} GPa ·{" "}
+                    {fmtNum(resultadoConversor.tensaoEngKgfMm2, 2)} kgf/mm²
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoConversor.tensaoEngMPa.toFixed(2)} MPa
+                  {fmtNum(resultadoConversor.tensaoEngMPa, 2)} MPa
                 </div>
               </div>
 
@@ -970,12 +969,12 @@ export default function ModuloMecanicos() {
                     Tensão verdadeira (σ<sub className="pr-0.5">verd</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoConversor.tensaoVerdGPa.toFixed(4)} GPa ·{" "}
-                    {resultadoConversor.tensaoVerdKgfMm2.toFixed(2)} kgf/mm²
+                    {fmtNum(resultadoConversor.tensaoVerdGPa, 4)} GPa ·{" "}
+                    {fmtNum(resultadoConversor.tensaoVerdKgfMm2, 2)} kgf/mm²
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoConversor.tensaoVerdMPa.toFixed(2)} MPa
+                  {fmtNum(resultadoConversor.tensaoVerdMPa, 2)} MPa
                 </div>
               </div>
 
@@ -985,11 +984,11 @@ export default function ModuloMecanicos() {
                     Deformação de engenharia (e)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoConversor.deformacaoEng.toFixed(6)} mm/mm
+                    {fmtNum(resultadoConversor.deformacaoEng, 6)} mm/mm
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoConversor.deformacaoEngPct.toFixed(3)}%
+                  {fmtNum(resultadoConversor.deformacaoEngPct, 3)}%
                 </div>
               </div>
 
@@ -999,11 +998,11 @@ export default function ModuloMecanicos() {
                     Deformação verdadeira (ε<sub className="pr-0.5">verd</sub>)
                   </div>
                   <div className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
-                    {resultadoConversor.deformacaoVerd.toFixed(6)} mm/mm
+                    {fmtNum(resultadoConversor.deformacaoVerd, 6)} mm/mm
                   </div>
                 </div>
                 <div className={`font-mono text-base font-extrabold shrink-0 tabular-nums ${tema.valorItem}`}>
-                  {resultadoConversor.deformacaoVerdPct.toFixed(3)}%
+                  {fmtNum(resultadoConversor.deformacaoVerdPct, 3)}%
                 </div>
               </div>
             </div>
@@ -1013,3 +1012,5 @@ export default function ModuloMecanicos() {
     </div>
   );
 }
+
+export default memo(ModuloMecanicos);
