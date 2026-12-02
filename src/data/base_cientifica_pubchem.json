@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "fonte_primaria": "PubChem PUG REST API (National Institutes of Health / NCBI)",
   "url_api": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
-  "atualizado_em_utc": "2026-11-26T01:26:26.841Z",
+  "atualizado_em_utc": "2026-12-02T01:25:10.992Z",
   "total_compostos": 28,
   "compostos": [
     {
