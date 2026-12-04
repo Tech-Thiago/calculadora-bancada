@@ -86,7 +86,7 @@ Este projeto está sob uma licença de uso pessoal. Veja o arquivo [LICENSE.md](
 
 <br>
 
-**Feito por [Tech-Thiago](https://github.com/Tech-Thiago)**
+<img src="docs/icone.png" width="26" align="absmiddle" alt="ícone LabCalc"> **Feito por [Tech-Thiago](https://github.com/Tech-Thiago)**
 
 Se este projeto te ajudou, deixe uma ⭐
 
