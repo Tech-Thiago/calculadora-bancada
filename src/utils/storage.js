@@ -1,4 +1,4 @@
-﻿const KEY_REAGENTES = "calc_bancada_reagentes_custom_v1";
+const KEY_REAGENTES = "calc_bancada_reagentes_custom_v1";
 const KEY_HISTORICO = "calc_bancada_historico_v1";
 
 export function carregarReagentesCustom() {
@@ -65,7 +65,7 @@ export function exportarBackupJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `backup-labcal-mat-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `backup-labcalc-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

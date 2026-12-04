@@ -1,4 +1,4 @@
-# Equipe de Agentes — LabCalc (labcal-mat)
+# Equipe de Agentes — LabCalc (labcalc)
 
 ## Arquitetura da Equipe (5 agentes)
 - **[Lead]**: Orquestra o roadmap em fases, comunica-se com o usuário, mantém este arquivo `team.md` e só avança para a fase seguinte após aprovação explícita ("ok" / "pode seguir").
