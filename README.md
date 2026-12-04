@@ -1,8 +1,6 @@
 <div align="center">
 
-# 🧪 LabCalc
-
-**Calculadoras de bancada para Engenharia de Materiais**
+<img src="docs/banner.png" alt="LabCalc — Calculadoras de bancada para Engenharia de Materiais" width="100%">
 
 [![Versão](docs/badges/badge-versao.svg)](https://github.com/Tech-Thiago/labcalc/releases)
 [![Status](docs/badges/badge-status.svg)](https://labcalc-bancada.web.app/)
@@ -21,6 +19,12 @@ O **LabCalc** é uma aplicação web com um conjunto de calculadoras científica
 > Todo o banco de materiais usado nas calculadoras tem **fonte declarada** (norma ASTM/ISO, Callister, ASM Handbook, CRC Handbook ou datasheet técnico) — nenhum valor é inventado.
 
 🔗 **Acesse em [labcalc-bancada.web.app](https://labcalc-bancada.web.app/)**
+
+<br>
+
+<img src="docs/screenshot.png" alt="Módulo de Compósitos e Blendas no LabCalc" width="100%">
+
+</div>
 
 ---
 
